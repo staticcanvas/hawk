@@ -6,6 +6,8 @@
   display: block;
   position: relative;
   padding-inline-end: 4.5rem;
+  border-color: var(--syntax-border);
+  background: var(--syntax-bg);
   /* Same reasoning as .hero-minimal-usage's text-align — inherited from .hero-inner otherwise. */
   text-align: left;
 }
@@ -16,6 +18,7 @@
 }
 
 .install-tabs__panel--code code {
+  color: var(--syntax-text);
   white-space: pre;
 }
 
@@ -32,9 +35,9 @@
   margin-block-start: var(--site-space-sm);
   padding: var(--site-space-md);
   padding-inline-end: 4.5rem;
-  border: 1px solid var(--hawk-border-subtle, #172723);
+  border: 1px solid var(--syntax-border);
   border-radius: var(--site-radius-md);
-  background: color-mix(in srgb, var(--hawk-bg-surface, #0c1412) 76%, transparent);
+  background: var(--syntax-bg);
   /* .hero-inner sets text-align:center for the hero's prose — code must stay left-aligned
      regardless, or every wrapped/multi-line snippet reads as a ragged, centered zigzag. */
   text-align: left;
@@ -42,7 +45,7 @@
 
 .hero-minimal-usage__label {
   margin: 0 0 var(--site-space-xs);
-  color: var(--hawk-text-muted, #66847c);
+  color: var(--syntax-comment);
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -54,7 +57,7 @@
 }
 
 .hero-minimal-usage code {
-  color: var(--hawk-text-primary, #edf9f5);
+  color: var(--syntax-text);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.9rem;
   white-space: pre;

@@ -24,6 +24,10 @@
 
 ---
 
+## Overview
+
+Hawk adds a keyboard-accessible search palette to a static site using its Pagefind index. Theme and animation plugins let the palette match the site.
+
 > 🔹 Read the full documentation [here](https://staticcanvas.github.io/hawk/)
 
 > 🔹 Use the playground [here](https://staticcanvas.github.io/hawk/playground/)
