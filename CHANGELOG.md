@@ -7,12 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.43.9]
 
-> 2026-11-24
+> 2026-11-30
+
+<!-- rivet:changelog:start -->
 
 ### Fixed
 
 - Publish the staged npm package with the package README and entrypoints at the correct paths. Reject accidental publication from the repository root and validate artifacts before and after transfer.
 - Apply `setParams({ allowDensityToggle })` immediately so an existing search instance can hide and restore its size controls without losing the selected density.
+- Prevent startup flicker and improve code highlighting. ([6edc666](https://github.com/staticcanvas/hawk/commit/6edc666737d28920cef7d1132ad2a740d18c717b) — @sgkens)
+- Retry failed Pagefind module imports. ([eba79ed](https://github.com/staticcanvas/hawk/commit/eba79ed35508dd8a58ca3649b138ce5ca33e201e) — @sgkens)
 
 ### Changed
 
@@ -23,11 +27,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Complete animation/theme method documentation and add checks that keep npm declarations, JSR declarations, the implementation contract, and the animation guide aligned.
 - Add a reusable GitLab-to-GitHub JavaScript library migration handoff.
 
+<!-- rivet:changelog:end -->
+
 ## [0.43.8]
 
 > 2026-11-23
-
-<!-- rivet:changelog:start -->
 
 ### Changed
 
@@ -48,8 +52,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Trust mounted browser workspace for Hugo. ([0d8d580](https://gitlab.com/staticcanvas/hawk/-/commit/0d8d580c5c1e633806771cec455d8ca60058cda3) — @sgkens)
 - Pin browser test rendering environment. ([5cae235](https://gitlab.com/staticcanvas/hawk/-/commit/5cae235642205a05c4e8bf853d4e930bb54fce36) — @sgkens)
 - Stabilize browser screenshot checks. ([ef73a2e](https://gitlab.com/staticcanvas/hawk/-/commit/ef73a2e5fd9d01c60868ac6bcf06d9693fdf3877) — @sgkens)
-
-<!-- rivet:changelog:end -->
 
 ## [0.43.8-release]
 
