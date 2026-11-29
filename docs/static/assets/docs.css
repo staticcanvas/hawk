@@ -632,200 +632,6 @@ a {
   overflow-wrap: break-word;
 }
 
-.doc-content pre {
-  background: #0a0f1a;
-  border: 1px solid var(--hawk-border-subtle, #1e293b);
-  border-radius: 8px;
-  padding: 1rem;
-  overflow-x: auto;
-}
-
-.doc-content .highlight {
-  margin: 1rem 0;
-}
-
-.doc-content .highlight pre {
-  margin: 0;
-  color: #d7e0ea;
-  background: #0a0f1a;
-  line-height: 1.65;
-  scrollbar-color: var(--hawk-border-strong, #334155) transparent;
-}
-
-.doc-content .highlight pre:focus-visible {
-  outline: 2px solid var(--hawk-accent, #38bdf8);
-  outline-offset: 2px;
-}
-
-.doc-content .highlight code::selection,
-.doc-content .highlight code *::selection {
-  color: #f8fafc;
-  background: rgba(56, 189, 248, 0.3);
-}
-
-.chroma .c,
-.chroma .ch,
-.chroma .cm,
-.chroma .c1,
-.chroma .cs,
-.chroma .cp,
-.chroma .cpf {
-  color: #7f8fa4;
-  font-style: italic;
-}
-
-.chroma .k,
-.chroma .kc,
-.chroma .kd,
-.chroma .kn,
-.chroma .kp,
-.chroma .kr,
-.chroma .kt {
-  color: #c4a7ff;
-}
-
-.chroma .s,
-.chroma .sa,
-.chroma .sb,
-.chroma .sc,
-.chroma .dl,
-.chroma .sd,
-.chroma .s1,
-.chroma .s2,
-.chroma .se,
-.chroma .sh,
-.chroma .si,
-.chroma .sx,
-.chroma .sr,
-.chroma .ss {
-  color: #a8d99c;
-}
-
-.chroma .m,
-.chroma .mb,
-.chroma .mf,
-.chroma .mh,
-.chroma .mi,
-.chroma .il,
-.chroma .mo {
-  color: #f2b97f;
-}
-
-.chroma .na,
-.chroma .nc,
-.chroma .nd,
-.chroma .ne,
-.chroma .nf,
-.chroma .fm,
-.chroma .nt {
-  color: #71d6ff;
-}
-
-.chroma .nb,
-.chroma .bp,
-.chroma .nv,
-.chroma .vc,
-.chroma .vg,
-.chroma .vi,
-.chroma .vm {
-  color: #ff9f7f;
-}
-
-.chroma .o,
-.chroma .ow,
-.chroma .p {
-  color: #aab7c7;
-}
-
-.chroma .gd {
-  color: #ff8b8b;
-  background: rgba(248, 81, 73, 0.12);
-}
-
-.chroma .gi {
-  color: #8fdb8f;
-  background: rgba(46, 160, 67, 0.12);
-}
-
-[data-theme=light] .doc-content .highlight pre {
-  color: #24292f;
-  background: #f6f8fa;
-  border-color: var(--hawk-border-default, #cbd5e1);
-}
-
-[data-theme=light] .chroma .c,
-[data-theme=light] .chroma .ch,
-[data-theme=light] .chroma .cm,
-[data-theme=light] .chroma .c1,
-[data-theme=light] .chroma .cs,
-[data-theme=light] .chroma .cp,
-[data-theme=light] .chroma .cpf {
-  color: #667085;
-}
-
-[data-theme=light] .chroma .k,
-[data-theme=light] .chroma .kc,
-[data-theme=light] .chroma .kd,
-[data-theme=light] .chroma .kn,
-[data-theme=light] .chroma .kp,
-[data-theme=light] .chroma .kr,
-[data-theme=light] .chroma .kt {
-  color: #7c3aed;
-}
-
-[data-theme=light] .chroma .s,
-[data-theme=light] .chroma .sa,
-[data-theme=light] .chroma .sb,
-[data-theme=light] .chroma .sc,
-[data-theme=light] .chroma .dl,
-[data-theme=light] .chroma .sd,
-[data-theme=light] .chroma .s1,
-[data-theme=light] .chroma .s2,
-[data-theme=light] .chroma .se,
-[data-theme=light] .chroma .sh,
-[data-theme=light] .chroma .si,
-[data-theme=light] .chroma .sx,
-[data-theme=light] .chroma .sr,
-[data-theme=light] .chroma .ss {
-  color: #177245;
-}
-
-[data-theme=light] .chroma .m,
-[data-theme=light] .chroma .mb,
-[data-theme=light] .chroma .mf,
-[data-theme=light] .chroma .mh,
-[data-theme=light] .chroma .mi,
-[data-theme=light] .chroma .il,
-[data-theme=light] .chroma .mo {
-  color: #b54708;
-}
-
-[data-theme=light] .chroma .na,
-[data-theme=light] .chroma .nc,
-[data-theme=light] .chroma .nd,
-[data-theme=light] .chroma .ne,
-[data-theme=light] .chroma .nf,
-[data-theme=light] .chroma .fm,
-[data-theme=light] .chroma .nt {
-  color: #0369a1;
-}
-
-[data-theme=light] .chroma .nb,
-[data-theme=light] .chroma .bp,
-[data-theme=light] .chroma .nv,
-[data-theme=light] .chroma .vc,
-[data-theme=light] .chroma .vg,
-[data-theme=light] .chroma .vi,
-[data-theme=light] .chroma .vm {
-  color: #c2410c;
-}
-
-[data-theme=light] .chroma .o,
-[data-theme=light] .chroma .ow,
-[data-theme=light] .chroma .p {
-  color: #475467;
-}
-
 .doc-content code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.92em;
@@ -955,6 +761,11 @@ a {
 /* Scroll-reveal state classes for [data-reveal] elements — see docs/static/assets/js/scroll-effects.js. */
 /* ── Scroll-reveal (IntersectionObserver, see baseof.html) ────────────────── */
 [data-reveal] {
+  opacity: 1;
+  transform: none;
+}
+
+[data-reveal].is-reveal-pending {
   opacity: 0;
   transform: translateY(14px);
   transition: opacity 0.5s ease, transform 0.5s ease;
@@ -986,7 +797,8 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
+  [data-reveal],
+  [data-reveal].is-reveal-pending {
     opacity: 1;
     transform: none;
     transition: none;
@@ -1333,6 +1145,8 @@ body {
   display: block;
   position: relative;
   padding-inline-end: 4.5rem;
+  border-color: var(--syntax-border);
+  background: var(--syntax-bg);
   /* Same reasoning as .hero-minimal-usage's text-align — inherited from .hero-inner otherwise. */
   text-align: left;
 }
@@ -1343,6 +1157,7 @@ body {
 }
 
 .install-tabs__panel--code code {
+  color: var(--syntax-text);
   white-space: pre;
 }
 
@@ -1359,9 +1174,9 @@ body {
   margin-block-start: var(--site-space-sm);
   padding: var(--site-space-md);
   padding-inline-end: 4.5rem;
-  border: 1px solid var(--hawk-border-subtle, #172723);
+  border: 1px solid var(--syntax-border);
   border-radius: var(--site-radius-md);
-  background: color-mix(in srgb, var(--hawk-bg-surface, #0c1412) 76%, transparent);
+  background: var(--syntax-bg);
   /* .hero-inner sets text-align:center for the hero's prose — code must stay left-aligned
      regardless, or every wrapped/multi-line snippet reads as a ragged, centered zigzag. */
   text-align: left;
@@ -1369,7 +1184,7 @@ body {
 
 .hero-minimal-usage__label {
   margin: 0 0 var(--site-space-xs);
-  color: var(--hawk-text-muted, #66847c);
+  color: var(--syntax-comment);
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1381,7 +1196,7 @@ body {
 }
 
 .hero-minimal-usage code {
-  color: var(--hawk-text-primary, #edf9f5);
+  color: var(--syntax-text);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.9rem;
   white-space: pre;
@@ -2311,25 +2126,84 @@ body[data-hawk-theme=typeflow] .hawk-result-date {
   overflow-wrap: anywhere;
 }
 
-/* Chroma syntax-highlighting token colors for markdown code fences, light and dark. */
-/* Chrome-style code frames plus a broad Chroma palette. */
-.doc-content pre,
-.doc-content .highlight pre {
-  border: 1px solid #53656f;
+/* The code palette also serves the homepage snippets and live playground examples. */
+:root {
+  --syntax-bg: #182228;
+  --syntax-border: #43565f;
+  --syntax-text: #dee8eb;
+  --syntax-comment: #a0adb8;
+  --syntax-keyword: #d5b6ff;
+  --syntax-constant: #ffadd2;
+  --syntax-type: #7cdecf;
+  --syntax-function: #91c6ff;
+  --syntax-builtin: #bcc5ff;
+  --syntax-variable: #9ed0e6;
+  --syntax-property: #eac88d;
+  --syntax-tag: #ffaaa4;
+  --syntax-string: #a8db9d;
+  --syntax-escape: #f3da8a;
+  --syntax-regex: #f4b8a0;
+  --syntax-number: #ffbc83;
+  --syntax-operator: #b8c9f1;
+  --syntax-punctuation: #a9b9c2;
+  --syntax-error: #ffa8b5;
+  --syntax-inserted: #a9e6b6;
+  --syntax-inserted-bg: #213c31;
+  --syntax-deleted-bg: #3d2933;
+  --syntax-selection: #31566b;
+  --syntax-selection-text: #fff;
+}
+
+:root[data-theme=light] {
+  --syntax-bg: #f7faf9;
+  --syntax-border: #bccdc9;
+  --syntax-text: #21332e;
+  --syntax-comment: #546471;
+  --syntax-keyword: #7137a6;
+  --syntax-constant: #9b2965;
+  --syntax-type: #00695b;
+  --syntax-function: #075da8;
+  --syntax-builtin: #47449d;
+  --syntax-variable: #255d72;
+  --syntax-property: #795315;
+  --syntax-tag: #a23038;
+  --syntax-string: #216d38;
+  --syntax-escape: #765800;
+  --syntax-regex: #99452a;
+  --syntax-number: #a14404;
+  --syntax-operator: #3b5384;
+  --syntax-punctuation: #53626e;
+  --syntax-error: #9d2440;
+  --syntax-inserted: #205d34;
+  --syntax-inserted-bg: #e2f3e7;
+  --syntax-deleted-bg: #fae7eb;
+  --syntax-selection: #c7e0f5;
+  --syntax-selection-text: #142635;
+}
+
+.doc-content pre {
+  overflow-x: auto;
+  padding: 1rem;
+  border: 1px solid var(--syntax-border);
   border-radius: var(--site-radius-md);
-  background: #202a30;
-  color: #dbe8e8;
+  background: var(--syntax-bg);
+  color: var(--syntax-text);
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.035), 0 0.8rem 2rem rgba(13, 22, 26, 0.14);
-  font-size: 0.84rem;
-  line-height: 1.75;
+  font-size: 0.875rem;
+  line-height: 1.65;
   tab-size: 2;
+  scrollbar-color: var(--syntax-punctuation) transparent;
+}
+
+.doc-content pre code {
+  font-size: inherit;
 }
 
 .doc-content .highlight {
   position: relative;
   overflow: clip;
+  margin: 1rem 0;
   border-radius: var(--site-radius-md);
-  background: #202a30;
 }
 
 .doc-content .highlight::before {
@@ -2340,12 +2214,27 @@ body[data-hawk-theme=typeflow] .hawk-result-date {
   width: 0.45rem;
   height: 0.45rem;
   border-radius: 50%;
-  background: #ff7a90;
-  box-shadow: 0.9rem 0 #ffc66d, 1.8rem 0 var(--site-green);
+  background: var(--syntax-tag);
+  box-shadow: 0.9rem 0 var(--syntax-number), 1.8rem 0 var(--syntax-type);
 }
 
 .doc-content .highlight pre {
+  margin: 0;
   padding-block-start: 2.7rem;
+}
+
+.doc-content pre:focus-visible {
+  outline: 2px solid var(--hawk-accent);
+  outline-offset: -2px;
+}
+
+.doc-content pre code::selection,
+.chroma code::selection,
+.chroma code *::selection,
+.pg-code code::selection,
+.pg-code code *::selection {
+  background: var(--syntax-selection);
+  color: var(--syntax-selection-text);
 }
 
 .code-copy-btn {
@@ -2377,107 +2266,106 @@ body[data-hawk-theme=typeflow] .hawk-result-date {
 }
 
 .code-copy-btn[data-state=error] {
-  border-color: #ff7a90;
-  color: #ff9aa9;
+  border-color: var(--syntax-error);
+  color: var(--syntax-error);
 }
 
-.chroma .c,
-.chroma .ch,
-.chroma .cm,
-.chroma .c1,
-.chroma .cs,
-.chroma .cp,
-.chroma .cpf {
-  color: #8fa6ad;
+/* Comments and shell output sit below the code in the visual hierarchy. */
+.chroma :is(.c, .ch, .cm, .c1, .cs, .cpf),
+.pg-code .pg-token--comment {
+  color: var(--syntax-comment);
   font-style: italic;
 }
 
-.chroma .k,
-.chroma .kc,
-.chroma .kd,
-.chroma .kn,
-.chroma .kp,
-.chroma .kr,
-.chroma .kt {
-  color: #d1adff;
+.chroma :is(.go, .ln, .lnt) {
+  color: var(--syntax-comment);
+}
+
+/* Keywords, constants, and types. */
+.chroma :is(.k, .kd, .kn, .kp, .kr, .ow),
+.pg-code .pg-token--keyword {
+  color: var(--syntax-keyword);
   font-weight: 600;
 }
 
-.chroma .s,
-.chroma .sa,
-.chroma .sb,
-.chroma .sc,
-.chroma .dl,
-.chroma .sd,
-.chroma .s1,
-.chroma .s2,
-.chroma .se,
-.chroma .sh,
-.chroma .si,
-.chroma .sx,
-.chroma .sr,
-.chroma .ss {
-  color: #99e9b5;
+.chroma :is(.kc, .no),
+.pg-code .pg-token--literal {
+  color: var(--syntax-constant);
 }
 
-.chroma .m,
-.chroma .mb,
-.chroma .mf,
-.chroma .mh,
-.chroma .mi,
-.chroma .il,
-.chroma .mo {
-  color: #ffc078;
+.chroma :is(.kt, .nc, .ne, .nn) {
+  color: var(--syntax-type);
 }
 
-.chroma .na,
-.chroma .nc,
-.chroma .nd,
-.chroma .ne,
-.chroma .nf,
-.chroma .fm,
+/* Functions, builtins, attributes, variables, and markup. */
+.chroma :is(.nf, .fm) {
+  color: var(--syntax-function);
+}
+
+.chroma :is(.nb, .bp) {
+  color: var(--syntax-builtin);
+}
+
+.chroma :is(.nv, .vc, .vg, .vi, .vm) {
+  color: var(--syntax-variable);
+}
+
+.chroma :is(.na, .py, .ni) {
+  color: var(--syntax-property);
+}
+
 .chroma .nt {
-  color: #7de7ff;
+  color: var(--syntax-tag);
 }
 
-.chroma .nb,
-.chroma .bp {
-  color: #6cbcff;
+.chroma [data-lang=json] .nt {
+  color: var(--syntax-property);
 }
 
-.chroma .nv,
-.chroma .vc,
-.chroma .vg,
-.chroma .vi,
-.chroma .vm {
-  color: #ff9fcf;
+.chroma :is(.nd, .nl, .cp, .gp) {
+  color: var(--syntax-type);
 }
 
-.chroma .o,
-.chroma .ow {
-  color: #f3d47a;
+/* Literal values and their delimiters. */
+.chroma :is(.s, .sa, .sb, .sc, .dl, .sd, .s1, .s2, .sh, .sx, .ss),
+.pg-code .pg-token--string {
+  color: var(--syntax-string);
 }
 
-.chroma .p {
-  color: #c4d4d7;
+.chroma :is(.se, .si) {
+  color: var(--syntax-escape);
+}
+
+.chroma .sr {
+  color: var(--syntax-regex);
+}
+
+.chroma :is(.m, .mb, .mf, .mh, .mi, .il, .mo, .ld),
+.pg-code .pg-token--number {
+  color: var(--syntax-number);
+}
+
+.chroma .o {
+  color: var(--syntax-operator);
+}
+
+.chroma .p,
+.pg-code .pg-token--punctuation {
+  color: var(--syntax-punctuation);
+}
+
+.chroma :is(.err, .gr, .gt) {
+  color: var(--syntax-error);
 }
 
 .chroma .gd {
-  color: #ff9aa9;
-  background: rgba(255, 90, 115, 0.12);
+  color: var(--syntax-error);
+  background: var(--syntax-deleted-bg);
 }
 
 .chroma .gi {
-  color: #93edb0;
-  background: rgba(32, 227, 178, 0.1);
-}
-
-:root[data-theme=light] .doc-content pre,
-:root[data-theme=light] .doc-content .highlight,
-:root[data-theme=light] .doc-content .highlight pre {
-  border-color: #cbdad5;
-  background: #f7faf9;
-  color: #21332e;
+  color: var(--syntax-inserted);
+  background: var(--syntax-inserted-bg);
 }
 
 /* Article tables (contained horizontal scroll) and callout/admonition blocks. */

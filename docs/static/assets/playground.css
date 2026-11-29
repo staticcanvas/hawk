@@ -262,8 +262,8 @@
 
 .pg-code {
   position: relative;
-  background: var(--hawk-bg-surface, #0f172a);
-  border: 1px solid var(--hawk-border-default, #253347);
+  background: var(--syntax-bg);
+  border: 1px solid var(--syntax-border);
   border-radius: 8px;
   padding: 1rem 3.5rem 1rem 1rem;
   overflow-x: auto;
@@ -273,58 +273,8 @@
 
 .pg-code code {
   font-family: ui-monospace, "JetBrains Mono", monospace;
-  color: var(--hawk-text-primary, #f1f5f9);
+  color: var(--syntax-text);
   white-space: pre;
-}
-
-.pg-code .pg-token--comment {
-  color: #8fa6ad;
-  font-style: italic;
-}
-
-.pg-code .pg-token--keyword {
-  color: #d1adff;
-  font-weight: 600;
-}
-
-.pg-code .pg-token--string {
-  color: #99e9b5;
-}
-
-.pg-code .pg-token--number {
-  color: #ffc078;
-}
-
-.pg-code .pg-token--literal {
-  color: #7de7ff;
-}
-
-.pg-code .pg-token--punctuation {
-  color: #c4d4d7;
-}
-
-:root[data-theme=light] .pg-code .pg-token--comment {
-  color: #667085;
-}
-
-:root[data-theme=light] .pg-code .pg-token--keyword {
-  color: #7c3aed;
-}
-
-:root[data-theme=light] .pg-code .pg-token--string {
-  color: #177245;
-}
-
-:root[data-theme=light] .pg-code .pg-token--number {
-  color: #b54708;
-}
-
-:root[data-theme=light] .pg-code .pg-token--literal {
-  color: #0369a1;
-}
-
-:root[data-theme=light] .pg-code .pg-token--punctuation {
-  color: #475467;
 }
 
 .pg-copy-btn {

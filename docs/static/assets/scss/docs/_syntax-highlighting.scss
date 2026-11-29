@@ -1,25 +1,83 @@
-/* Chroma syntax-highlighting token colors for markdown code fences, light and dark. */
+/* The code palette also serves the homepage snippets and live playground examples. */
+:root {
+  --syntax-bg: #182228;
+  --syntax-border: #43565f;
+  --syntax-text: #dee8eb;
+  --syntax-comment: #a0adb8;
+  --syntax-keyword: #d5b6ff;
+  --syntax-constant: #ffadd2;
+  --syntax-type: #7cdecf;
+  --syntax-function: #91c6ff;
+  --syntax-builtin: #bcc5ff;
+  --syntax-variable: #9ed0e6;
+  --syntax-property: #eac88d;
+  --syntax-tag: #ffaaa4;
+  --syntax-string: #a8db9d;
+  --syntax-escape: #f3da8a;
+  --syntax-regex: #f4b8a0;
+  --syntax-number: #ffbc83;
+  --syntax-operator: #b8c9f1;
+  --syntax-punctuation: #a9b9c2;
+  --syntax-error: #ffa8b5;
+  --syntax-inserted: #a9e6b6;
+  --syntax-inserted-bg: #213c31;
+  --syntax-deleted-bg: #3d2933;
+  --syntax-selection: #31566b;
+  --syntax-selection-text: #fff;
+}
 
-/* Chrome-style code frames plus a broad Chroma palette. */
-.doc-content pre,
-.doc-content .highlight pre {
-  border: 1px solid #53656f;
+:root[data-theme='light'] {
+  --syntax-bg: #f7faf9;
+  --syntax-border: #bccdc9;
+  --syntax-text: #21332e;
+  --syntax-comment: #546471;
+  --syntax-keyword: #7137a6;
+  --syntax-constant: #9b2965;
+  --syntax-type: #00695b;
+  --syntax-function: #075da8;
+  --syntax-builtin: #47449d;
+  --syntax-variable: #255d72;
+  --syntax-property: #795315;
+  --syntax-tag: #a23038;
+  --syntax-string: #216d38;
+  --syntax-escape: #765800;
+  --syntax-regex: #99452a;
+  --syntax-number: #a14404;
+  --syntax-operator: #3b5384;
+  --syntax-punctuation: #53626e;
+  --syntax-error: #9d2440;
+  --syntax-inserted: #205d34;
+  --syntax-inserted-bg: #e2f3e7;
+  --syntax-deleted-bg: #fae7eb;
+  --syntax-selection: #c7e0f5;
+  --syntax-selection-text: #142635;
+}
+
+.doc-content pre {
+  overflow-x: auto;
+  padding: 1rem;
+  border: 1px solid var(--syntax-border);
   border-radius: var(--site-radius-md);
-  background: #202a30;
-  color: #dbe8e8;
+  background: var(--syntax-bg);
+  color: var(--syntax-text);
   box-shadow:
     inset 0 1px rgb(255 255 255 / 0.035),
     0 0.8rem 2rem rgb(13 22 26 / 0.14);
-  font-size: 0.84rem;
-  line-height: 1.75;
+  font-size: 0.875rem;
+  line-height: 1.65;
   tab-size: 2;
+  scrollbar-color: var(--syntax-punctuation) transparent;
+}
+
+.doc-content pre code {
+  font-size: inherit;
 }
 
 .doc-content .highlight {
   position: relative;
   overflow: clip;
+  margin: 1rem 0;
   border-radius: var(--site-radius-md);
-  background: #202a30;
 }
 
 .doc-content .highlight::before {
@@ -30,14 +88,29 @@
   width: 0.45rem;
   height: 0.45rem;
   border-radius: 50%;
-  background: #ff7a90;
+  background: var(--syntax-tag);
   box-shadow:
-    0.9rem 0 #ffc66d,
-    1.8rem 0 var(--site-green);
+    0.9rem 0 var(--syntax-number),
+    1.8rem 0 var(--syntax-type);
 }
 
 .doc-content .highlight pre {
+  margin: 0;
   padding-block-start: 2.7rem;
+}
+
+.doc-content pre:focus-visible {
+  outline: 2px solid var(--hawk-accent);
+  outline-offset: -2px;
+}
+
+.doc-content pre code::selection,
+.chroma code::selection,
+.chroma code *::selection,
+.pg-code code::selection,
+.pg-code code *::selection {
+  background: var(--syntax-selection);
+  color: var(--syntax-selection-text);
 }
 
 .code-copy-btn {
@@ -75,96 +148,88 @@
 }
 
 .code-copy-btn[data-state='error'] {
-  border-color: #ff7a90;
-  color: #ff9aa9;
+  border-color: var(--syntax-error);
+  color: var(--syntax-error);
 }
 
-.chroma .c,
-.chroma .ch,
-.chroma .cm,
-.chroma .c1,
-.chroma .cs,
-.chroma .cp,
-.chroma .cpf {
-  color: #8fa6ad;
+/* Comments and shell output sit below the code in the visual hierarchy. */
+.chroma :is(.c, .ch, .cm, .c1, .cs, .cpf),
+.pg-code .pg-token--comment {
+  color: var(--syntax-comment);
   font-style: italic;
 }
-.chroma .k,
-.chroma .kc,
-.chroma .kd,
-.chroma .kn,
-.chroma .kp,
-.chroma .kr,
-.chroma .kt {
-  color: #d1adff;
+.chroma :is(.go, .ln, .lnt) {
+  color: var(--syntax-comment);
+}
+
+/* Keywords, constants, and types. */
+.chroma :is(.k, .kd, .kn, .kp, .kr, .ow),
+.pg-code .pg-token--keyword {
+  color: var(--syntax-keyword);
   font-weight: 600;
 }
-.chroma .s,
-.chroma .sa,
-.chroma .sb,
-.chroma .sc,
-.chroma .dl,
-.chroma .sd,
-.chroma .s1,
-.chroma .s2,
-.chroma .se,
-.chroma .sh,
-.chroma .si,
-.chroma .sx,
-.chroma .sr,
-.chroma .ss {
-  color: #99e9b5;
+.chroma :is(.kc, .no),
+.pg-code .pg-token--literal {
+  color: var(--syntax-constant);
 }
-.chroma .m,
-.chroma .mb,
-.chroma .mf,
-.chroma .mh,
-.chroma .mi,
-.chroma .il,
-.chroma .mo {
-  color: #ffc078;
+.chroma :is(.kt, .nc, .ne, .nn) {
+  color: var(--syntax-type);
 }
-.chroma .na,
-.chroma .nc,
-.chroma .nd,
-.chroma .ne,
-.chroma .nf,
-.chroma .fm,
+
+/* Functions, builtins, attributes, variables, and markup. */
+.chroma :is(.nf, .fm) {
+  color: var(--syntax-function);
+}
+.chroma :is(.nb, .bp) {
+  color: var(--syntax-builtin);
+}
+.chroma :is(.nv, .vc, .vg, .vi, .vm) {
+  color: var(--syntax-variable);
+}
+.chroma :is(.na, .py, .ni) {
+  color: var(--syntax-property);
+}
 .chroma .nt {
-  color: #7de7ff;
+  color: var(--syntax-tag);
 }
-.chroma .nb,
-.chroma .bp {
-  color: #6cbcff;
+.chroma [data-lang='json'] .nt {
+  color: var(--syntax-property);
 }
-.chroma .nv,
-.chroma .vc,
-.chroma .vg,
-.chroma .vi,
-.chroma .vm {
-  color: #ff9fcf;
+.chroma :is(.nd, .nl, .cp, .gp) {
+  color: var(--syntax-type);
 }
-.chroma .o,
-.chroma .ow {
-  color: #f3d47a;
+
+/* Literal values and their delimiters. */
+.chroma :is(.s, .sa, .sb, .sc, .dl, .sd, .s1, .s2, .sh, .sx, .ss),
+.pg-code .pg-token--string {
+  color: var(--syntax-string);
 }
-.chroma .p {
-  color: #c4d4d7;
+.chroma :is(.se, .si) {
+  color: var(--syntax-escape);
+}
+.chroma .sr {
+  color: var(--syntax-regex);
+}
+.chroma :is(.m, .mb, .mf, .mh, .mi, .il, .mo, .ld),
+.pg-code .pg-token--number {
+  color: var(--syntax-number);
+}
+.chroma .o {
+  color: var(--syntax-operator);
+}
+.chroma .p,
+.pg-code .pg-token--punctuation {
+  color: var(--syntax-punctuation);
+}
+
+.chroma :is(.err, .gr, .gt) {
+  color: var(--syntax-error);
 }
 .chroma .gd {
-  color: #ff9aa9;
-  background: rgb(255 90 115 / 0.12);
+  color: var(--syntax-error);
+  background: var(--syntax-deleted-bg);
 }
 .chroma .gi {
-  color: #93edb0;
-  background: rgb(32 227 178 / 0.1);
+  color: var(--syntax-inserted);
+  background: var(--syntax-inserted-bg);
 }
-
-:root[data-theme='light'] .doc-content pre,
-:root[data-theme='light'] .doc-content .highlight,
-:root[data-theme='light'] .doc-content .highlight pre {
-  border-color: #cbdad5;
-  background: #f7faf9;
-  color: #21332e;
-}
-
