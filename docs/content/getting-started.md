@@ -53,6 +53,7 @@ import '@staticcanvas/hawk/css';
 
 const search = new HawkSearch({
   index: '/pagefind/',
+  preload: true,
   triggerSelector: '[data-search-trigger]',
   animation: 'instant',
   revealAnimation: false,
@@ -74,6 +75,10 @@ also remove modal and result-row motion; omit either one if you want those CSS r
 keeping preview content instant. The theme object is optional—without it, `hawk.css` uses its
 neutral fallback tokens.
 
+`preload: true` warms Pagefind and the initial results during idle time after page load. The
+dialog stays closed, and Hawk skips automatic preloading when Save-Data is enabled. Omit
+`preload` to initialize search on first use, or call `search.preload()` to choose the timing.
+
 ## Add TypeFlow (optional)
 
 Register the TypeFlow visual theme and animation driver when you want the packaged animated
@@ -90,6 +95,7 @@ HawkSearch.registerAnimation('typeflow', HawkAnimationTypeflow);
 
 const search = new HawkSearch({
   index: '/pagefind/',
+  preload: true,
   triggerSelector: '[data-search-trigger]',
   theme: 'typeflow',
   animation: 'typeflow',
@@ -115,7 +121,7 @@ Hawk ships UMD builds too, for script-tag usage without a bundler:
 <script src="https://cdn.jsdelivr.net/npm/@staticcanvas/hawk@latest/dist/hawk.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@staticcanvas/hawk@latest/dist/hawk-theme-typeflow.js"></script>
 <script>
-  new Hawk({ index: '/pagefind/' }); // hawk-theme-typeflow.js already self-registered as 'typeflow'
+  new Hawk({ index: '/pagefind/', preload: true });
 </script>
 ```
 

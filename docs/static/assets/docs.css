@@ -2270,8 +2270,8 @@ body[data-hawk-theme=typeflow] .hawk-result-date {
   color: var(--syntax-error);
 }
 
-/* Comments and shell output sit below the code in the visual hierarchy. */
-.chroma :is(.c, .ch, .cm, .c1, .cs, .cpf),
+/* Hugo's Chroma and Starry Night's pl-* classes share the same palette. */
+.chroma :is(.c, .ch, .cm, .c1, .cs, .cpf, .pl-c),
 .pg-code .pg-token--comment {
   color: var(--syntax-comment);
   font-style: italic;
@@ -2282,13 +2282,13 @@ body[data-hawk-theme=typeflow] .hawk-result-date {
 }
 
 /* Keywords, constants, and types. */
-.chroma :is(.k, .kd, .kn, .kp, .kr, .ow),
+.chroma :is(.k, .kd, .kn, .kp, .kr, .ow, .pl-k),
 .pg-code .pg-token--keyword {
   color: var(--syntax-keyword);
   font-weight: 600;
 }
 
-.chroma :is(.kc, .no),
+.chroma :is(.kc, .no, .pl-c1),
 .pg-code .pg-token--literal {
   color: var(--syntax-constant);
 }
@@ -2298,7 +2298,7 @@ body[data-hawk-theme=typeflow] .hawk-result-date {
 }
 
 /* Functions, builtins, attributes, variables, and markup. */
-.chroma :is(.nf, .fm) {
+.chroma :is(.nf, .fm, .pl-en) {
   color: var(--syntax-function);
 }
 
@@ -2306,15 +2306,16 @@ body[data-hawk-theme=typeflow] .hawk-result-date {
   color: var(--syntax-builtin);
 }
 
-.chroma :is(.nv, .vc, .vg, .vi, .vm) {
+.chroma :is(.nv, .vc, .vg, .vi, .vm, .pl-smi, .pl-v),
+.chroma [data-lang=go-html-template] .nx {
   color: var(--syntax-variable);
 }
 
-.chroma :is(.na, .py, .ni) {
+.chroma :is(.na, .py, .ni, .pl-e) {
   color: var(--syntax-property);
 }
 
-.chroma .nt {
+.chroma :is(.nt, .pl-ent) {
   color: var(--syntax-tag);
 }
 
@@ -2327,12 +2328,12 @@ body[data-hawk-theme=typeflow] .hawk-result-date {
 }
 
 /* Literal values and their delimiters. */
-.chroma :is(.s, .sa, .sb, .sc, .dl, .sd, .s1, .s2, .sh, .sx, .ss),
+.chroma :is(.s, .sa, .sb, .sc, .dl, .sd, .s1, .s2, .sh, .sx, .ss, .pl-s, .pl-pds),
 .pg-code .pg-token--string {
   color: var(--syntax-string);
 }
 
-.chroma :is(.se, .si) {
+.chroma :is(.se, .si, .pl-pse) {
   color: var(--syntax-escape);
 }
 

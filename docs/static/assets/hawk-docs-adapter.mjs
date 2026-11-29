@@ -177,6 +177,37 @@ export const HAWK_GALLERY_THEMES = Object.freeze([
     colorModes: Object.freeze(['light']),
     cssAsset: null,
   }),
+  Object.freeze({
+    id: 'minimal',
+    label: 'Minimal',
+    description: 'A slate palette with a size dropdown and shortcuts to matches, related pages, and headings.',
+    tokens: Object.freeze({
+      '--hawk-bg-canvas': '#14181c',
+      '--hawk-bg-surface': '#1c2228',
+      '--hawk-bg-surface-elevated': '#282f36',
+      '--hawk-border-subtle': '#323b43',
+      '--hawk-border-default': '#48545e',
+      '--hawk-border-strong': '#667783',
+      '--hawk-text-primary': '#edf1f3',
+      '--hawk-text-secondary': '#b9c5ce',
+      '--hawk-text-muted': '#a0aeb9',
+      '--hawk-accent': '#a6d2f2',
+      '--hawk-accent-alt': '#a4dbcb',
+      '--hawk-accent-dim': 'rgba(166, 210, 242, 0.12)',
+      '--hawk-accent-glow': 'rgba(166, 210, 242, 0.18)',
+      '--hawk-mark-bg': '#354955',
+      '--hawk-mark-color': '#edf1f3',
+      '--hawk-preview-bg': '#181e24',
+      '--hawk-shadow': '0 18px 48px rgba(10, 14, 18, 0.42)',
+      '--hawk-radius': '12px',
+    }),
+    params: Object.freeze({ position: 'top-center', density: 'fit', scale: 1 }),
+    headerControls: Object.freeze({ density: Object.freeze({ layout: 'dropdown' }) }),
+    discoveryRow: Object.freeze({}),
+    revealAnimation: 'fade',
+    colorModes: Object.freeze(['dark']),
+    cssAsset: null,
+  }),
 ]);
 
 export const HAWK_GALLERY_TEMPLATE_IDS = Object.freeze([
@@ -211,7 +242,7 @@ export const HAWK_GALLERY_TEMPLATE_IDS = Object.freeze([
 // fixed position in HAWK_GALLERY_TEMPLATE_IDS, not random — stable across reloads and tests)
 // gives real structural variety without touching columns/alignment/scale, the combination that
 // caused the 'simple-dark' single-column layout bug elsewhere in this codebase — every variant
-// here stays on the well-tested 2-column path the 4 built-in themes already exercise.
+// here stays on the well-tested 2-column path the built-in themes already exercise.
 const TEMPLATE_VARIANTS = Object.freeze([
   Object.freeze({ position: 'center', density: 'fit', revealAnimation: 'fade' }),
   Object.freeze({ position: 'top-center', density: 'medium', revealAnimation: 'scale-fade' }),
@@ -330,7 +361,7 @@ export function getHawkGalleryTheme(id) {
 }
 
 /**
- * Loads the full gallery listing: the 4 built-in `HAWK_GALLERY_THEMES` plus every palette
+ * Loads the full gallery listing: the built-in `HAWK_GALLERY_THEMES` plus every palette
  * template in `HAWK_GALLERY_TEMPLATE_IDS` that fetches and parses successfully (silently
  * dropped, not retried, if one fails — see `loadHawkGalleryTemplate`).
  * @param {string} [templateBaseUrl] Directory URL the template JSON files live under, trailing

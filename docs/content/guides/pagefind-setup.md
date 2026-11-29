@@ -44,10 +44,9 @@ node scripts/pagefind-index.mjs --site dist
 # equivalent to: npx pagefind --site dist
 ```
 
-This writes a `pagefind/` folder into `dist/` — the index plus a small WASM-backed runtime hawk
-loads lazily (only once you actually open the search modal, and only the WASM/JS runtime once
-per session; per-query it fetches just the relevant index chunks and page fragments, not your
-entire site as one blob).
+This writes the index and a small WASM-backed runtime to `dist/pagefind/`. The example below
+uses `preload: true` to initialize search during idle time after page load. Omit it to initialize
+on first use. Each query fetches the relevant index chunks and page fragments.
 
 ## Browser configuration and additional indexes
 
@@ -57,6 +56,7 @@ these to `pagefind.options()` and then initializes the runtime before deriving f
 ```js
 new HawkSearch({
   index: '/pagefind/',
+  preload: true,
   pagefindInitOptions: {
     excerptLength: 24,
     exactDiacritics: false,
@@ -342,7 +342,7 @@ typing the same `dimension:value` shape directly into the search box:
 new HawkSearch({ index: '/pagefind/', inlineFilters: true });
 ```
 
-```
+```text
 category:Guides responsive nav
 ```
 

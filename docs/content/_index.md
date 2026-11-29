@@ -54,4 +54,4 @@ features:
     body: Start with <strong>one constructor call</strong>, a Pagefind index, and a trigger. The TypeFlow driver and <em>built-in trigger</em> remain optional.
 ---
 
-This site's own search box (top of every page, or <kbd>Ctrl</kbd>+<kbd>K</kbd>) is hawk searching itself -- Use Playground and Themes to further explore.
+This site's own search box (top of every page, or <kbd>Ctrl</kbd>+<kbd>K</kbd>) is Hawk searching itself. Explore the [Playground]({{< relref "/playground" >}}) and [Themes]({{< relref "/themes" >}}).

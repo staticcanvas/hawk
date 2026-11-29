@@ -202,11 +202,13 @@ export interface HawkSearchConfig {
   resultAccentColors?: string[] | false;
   tagAccentColors?: string[] | false;
   showSubpageConnector?: boolean;
-  /** Hide the header controls or individual size buttons. Omitted controls remain enabled. */
+  /** Configure header controls, including an optional dropdown for the size choices. */
   headerControls?:
     | false
     | {
-        density?: boolean | { fit?: boolean; medium?: boolean; compact?: boolean };
+        density?:
+          | boolean
+          | { fit?: boolean; medium?: boolean; compact?: boolean; layout?: 'inline' | 'dropdown' };
         escape?: boolean;
       };
   excludePages?: string | string[];

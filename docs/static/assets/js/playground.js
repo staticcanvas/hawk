@@ -114,6 +114,7 @@ if (themePresetSelect && allGalleryThemes.length) {
 
 function applyThemePreset(preset) {
   if (!preset) return;
+  setValue('pg-density-layout', preset.headerControls?.density?.layout ?? 'inline');
   if (preset.id === 'none') {
     const noneRadio = document.querySelector('input[name="pg-theme"][value="none"]');
     if (noneRadio) noneRadio.checked = true;
@@ -154,6 +155,20 @@ function applyThemePreset(preset) {
   }
   if (preset.revealAnimation) {
     setValue('pg-reveal-animation', preset.revealAnimation);
+  }
+  if (preset.discoveryRow) {
+    setChecked('pg-discovery-row', true);
+    setChecked('pg-discovery-matches', preset.discoveryRow.matches !== false);
+    setChecked('pg-discovery-pages', preset.discoveryRow.pages !== false);
+    setChecked('pg-discovery-headings', preset.discoveryRow.headings !== false);
+  }
+  if (preset.headerControls) {
+    setChecked('pg-density-toggle', true);
+    setChecked('pg-header-density', preset.headerControls.density !== false);
+    setChecked('pg-header-escape', preset.headerControls.escape !== false);
+    for (const density of ['fit', 'medium', 'compact']) {
+      setChecked(`pg-size-${density}`, preset.headerControls.density?.[density] !== false);
+    }
   }
   activePreset = preset;
   if (themePresetSelect) themePresetSelect.value = preset.id;
@@ -477,6 +492,7 @@ function currentHawkConfig(animationName) {
             fit: checked('pg-size-fit'),
             medium: checked('pg-size-medium'),
             compact: checked('pg-size-compact'),
+            layout: val('pg-density-layout') === 'dropdown' ? 'dropdown' : undefined,
           }
         : false,
       escape: checked('pg-header-escape'),

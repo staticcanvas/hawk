@@ -16,7 +16,7 @@ disableKinds = ['taxonomy', 'term']
     unsafe = true
   [markup.highlight]
     noClasses = false
-    guessSyntax = true
+    guessSyntax = false
     lineNos = false
     tabWidth = 2
 

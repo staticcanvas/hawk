@@ -55,15 +55,15 @@
       {{/* Hugo's own highlight func reuses the exact .chroma token classes already themed (both
            color modes) in docs.css for markdown code fences — no separate client-side highlighter
            needed for the splash page's hand-built panels. */}}
-      {{ $esmCode := "import { HawkSearch } from '@staticcanvas/hawk';\n\nnew HawkSearch({ index: '/pagefind/' });" }}
+      {{ $esmCode := "import { HawkSearch } from '@staticcanvas/hawk';\n\nnew HawkSearch({ index: '/pagefind/', preload: true });" }}
       <div class="install-tabs__panel install-tabs__panel--code" role="tabpanel" id="install-panel-esm" aria-labelledby="install-tab-esm" hidden>
         {{ highlight $esmCode "js" "" }}
-        <button type="button" class="install-tabs__copy" data-copy-text="import { HawkSearch } from '@staticcanvas/hawk';&#10;&#10;new HawkSearch({ index: '/pagefind/' });" aria-label="Copy ESM usage example">Copy</button>
+        <button type="button" class="install-tabs__copy" data-copy-text="{{ $esmCode }}" aria-label="Copy ESM usage example">Copy</button>
       </div>
-      {{ $umdCode := "<script src=\"dist/hawk.min.js\"></script>\n<script>\n  new Hawk({ index: '/pagefind/' });\n</script>" }}
+      {{ $umdCode := "<script src=\"dist/hawk.min.js\"></script>\n<script>\n  new Hawk({ index: '/pagefind/', preload: true });\n</script>" }}
       <div class="install-tabs__panel install-tabs__panel--code" role="tabpanel" id="install-panel-umd" aria-labelledby="install-tab-umd" hidden>
         {{ highlight $umdCode "html" "" }}
-        <button type="button" class="install-tabs__copy" data-copy-text="&lt;script src=&quot;dist/hawk.min.js&quot;&gt;&lt;/script&gt;&#10;&lt;script&gt;&#10;  new Hawk({ index: '/pagefind/' });&#10;&lt;/script&gt;" aria-label="Copy UMD usage example">Copy</button>
+        <button type="button" class="install-tabs__copy" data-copy-text="{{ $umdCode }}" aria-label="Copy UMD usage example">Copy</button>
       </div>
       <div class="install-tabs__panel" role="tabpanel" id="install-panel-jsdelivr" aria-labelledby="install-tab-jsdelivr" hidden>
         <code>https://cdn.jsdelivr.net/npm/@staticcanvas/hawk@latest/dist/hawk.mjs</code>
@@ -71,14 +71,12 @@
       </div>
     </div>
 
-    {{/* The most minimal complete, self-contained mount — trigger: {container} renders hawk's
-         own button, so this needs no hand-built markup at all beyond the two lines shown. See
-         "Zero-config to start" below and docs/content/api.md#built-in-trigger. */}}
-    {{ $minimalCode := "import { HawkSearch } from '@staticcanvas/hawk';\nimport '@staticcanvas/hawk/css';\n\nnew HawkSearch({\n  index: '/pagefind/',\n  trigger: { container: 'body' },\n});" }}
+    {{/* A self-contained mount using Hawk's built-in trigger and background preloading. */}}
+    {{ $minimalCode := "import { HawkSearch } from '@staticcanvas/hawk';\nimport '@staticcanvas/hawk/css';\n\nnew HawkSearch({\n  index: '/pagefind/',\n  preload: true,\n  trigger: { container: 'body' },\n});" }}
     <div class="hero-minimal-usage">
       <p class="hero-minimal-usage__label">Minimal usage</p>
       {{ highlight $minimalCode "js" "" }}
-      <button type="button" class="install-tabs__copy" data-copy-text="import { HawkSearch } from '@staticcanvas/hawk';&#10;import '@staticcanvas/hawk/css';&#10;&#10;new HawkSearch({&#10;  index: '/pagefind/',&#10;  trigger: { container: 'body' },&#10;});" aria-label="Copy minimal usage example">Copy</button>
+      <button type="button" class="install-tabs__copy" data-copy-text="{{ $minimalCode }}" aria-label="Copy minimal usage example">Copy</button>
     </div>
   </div>
 </section>
