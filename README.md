@@ -35,6 +35,7 @@ Hawk adds a keyboard-accessible search palette to a static site using its Pagefi
 <details>
 <summary><strong>📚Table of Contents</strong></summary>
 
+- [Overview](#overview)
 - [Features](#features)
 - [Installation](#installation)
 - [Quick start](#quick-start)
