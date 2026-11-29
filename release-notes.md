@@ -13,6 +13,9 @@
 
 - Add opt-in background search preloading after page load, with shared initialization, cancellation on destruction, and retry after a speculative failure.
 - Allow individual Fit, Medium, and Compact buttons to be omitted through `headerControls.density`; keep the existing defaults and add playground controls for each choice.
+- Add the Minimal theme preset with query matches, related pages, headings, and a keyboard-accessible size dropdown beside Escape. Any theme can opt into the dropdown through `headerControls.density.layout`.
+- Enable background preloading in the quick-start and playground examples.
+- Highlight Hugo, Astro, Jekyll, and Eleventy examples with the docs palette in both themes.
 - Refine the size switcher, theme state colors, preview surfaces, shadows, and scrollbars while retaining existing palettes.
 - Include `README-npm.md` in the GitHub release description alongside release notes, package links, and usage examples.
 - Complete animation/theme method documentation and add checks that keep npm declarations, JSR declarations, the implementation contract, and the animation guide aligned.

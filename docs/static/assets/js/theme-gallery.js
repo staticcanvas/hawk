@@ -86,6 +86,8 @@ gallery.addEventListener('click', (event) => {
     theme: createHawkDocsTheme(`gallery-${definition.id}`, definition.tokens, 'typeflow', definition.id, definition.colorModes.length === 1 ? definition.colorModes[0] : null),
     animation: 'typeflow',
     params: definition.params,
+    headerControls: definition.headerControls,
+    discoveryRow: definition.discoveryRow,
     revealAnimation: definition.revealAnimation,
     rotatingPlaceholders: [`Search with ${definition.label}...`],
     contentSelector: '.doc-article',

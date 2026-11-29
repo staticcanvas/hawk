@@ -83,6 +83,7 @@ To keep selected size controls visible instead of the input-only header above:
 ```js
 new HawkSearch({
   index: '/pagefind/',
+  preload: true,
   headerControls: { density: { fit: false, medium: true, compact: true } },
 });
 ```

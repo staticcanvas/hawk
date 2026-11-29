@@ -153,6 +153,26 @@ test.describe('hawk against a real Pagefind index in a real browser', () => {
     await expect(preview.locator('[data-density="medium"]')).toBeVisible();
   });
 
+  test('the default homepage and playground examples enable background preload', async ({ page }) => {
+    const minimal = page.locator('.hero-minimal-usage');
+    for (const [tab, panel] of [
+      [null, minimal],
+      ['ESM', page.locator('#install-panel-esm')],
+      ['UMD', page.locator('#install-panel-umd')],
+    ]) {
+      if (tab) await page.getByRole('tab', { name: tab, exact: true }).click();
+      const code = panel.locator('pre code');
+      await expect(code).toContainText('preload: true');
+      expect(await panel.locator('[data-copy-text]').getAttribute('data-copy-text')).toBe(
+        (await code.textContent()).trimEnd()
+      );
+    }
+
+    await page.goto('playground/index.html');
+    await expect(page.locator('#pg-preload')).toBeChecked();
+    await expect(page.locator('#pg-code-output')).toContainText('"preload": true');
+  });
+
   test('documentation code blocks expose a working copy control', async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', {
@@ -171,6 +191,35 @@ test.describe('hawk against a real Pagefind index in a real browser', () => {
     await copyButton.click();
     await expect(copyButton).toHaveText('Copied');
     await expect.poll(() => page.evaluate(() => window.__copiedCode)).toContain('npm install');
+  });
+
+  test('framework examples use the docs palette in both themes', async ({ page }) => {
+    await page.goto('guides/pagefind-setup/');
+    const examples = [
+      ['go-html-template', '.nt', '.k', '.s'],
+      ['astro', '.pl-ent', '.pl-k', '.pl-s'],
+      ['liquid', '.pl-ent', '.pl-k', '.pl-s'],
+      ['njk', '.pl-ent', '.pl-k', '.pl-s'],
+    ];
+    const readColors = async () => {
+      const colors = [];
+      for (const [language, ...selectors] of examples) {
+        const code = page.locator(`.doc-content .chroma [data-lang="${language}"]`);
+        const tokens = await code.evaluate(
+          (block, selectors) =>
+            selectors.map((selector) => getComputedStyle(block.querySelector(selector)).color),
+          selectors
+        );
+        expect(new Set(tokens).size).toBe(selectors.length);
+        colors.push(tokens);
+      }
+      return colors;
+    };
+    const dark = await readColors();
+    await page.getByRole('button', { name: 'Toggle light/dark theme' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    const light = await readColors();
+    for (const [index, palette] of light.entries()) expect(palette).not.toEqual(dark[index]);
   });
 
   test('interior navigation keeps group labels inert and serves tracked branding', async ({
@@ -272,6 +321,10 @@ test.describe('hawk against a real Pagefind index in a real browser', () => {
     const comment = page.locator('.home-note__comment');
     await expect(comment).toContainText('This site’s own search box');
     await expect(comment.locator(':scope > span')).toHaveText(['/*', '*/']);
+    await expect(comment.getByRole('link', { name: 'Playground' })).toHaveAttribute(
+      'href',
+      '/public-e2e/playground/'
+    );
 
     const footerColumns = page.locator('.footer-grid > .footer-column');
     await expect(footerColumns.locator('strong')).toHaveText([
@@ -418,8 +471,8 @@ test.describe('hawk against a real Pagefind index in a real browser', () => {
     await page.goto('themes/index.html');
     const cards = page.locator('[data-gallery-theme]');
     const playgroundLinks = page.locator('.theme-gallery-playground');
-    await expect(cards).toHaveCount(24);
-    await expect(playgroundLinks).toHaveCount(24);
+    await expect(cards).toHaveCount(25);
+    await expect(playgroundLinks).toHaveCount(25);
     await expect(page.locator('[data-gallery-theme="midnight-wave"]')).toContainText(
       'Midnight Wave'
     );
@@ -457,6 +510,64 @@ test.describe('hawk against a real Pagefind index in a real browser', () => {
       'backdrop-filter',
       'blur(14px)'
     );
+  });
+
+  test('Minimal keeps discovery links and puts keyboard-accessible sizes beside Escape', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 900 });
+    await page.goto('themes/index.html');
+    await page.locator('[data-gallery-theme="minimal"]').click();
+    const modal = page.locator('.hawk-modal:visible');
+    const input = modal.locator('.hawk-modal-input');
+    const disclosure = modal.locator('.hawk-density-disclosure');
+    const summary = disclosure.locator('summary');
+    const compact = disclosure.getByRole('button', { name: 'Compact' });
+    await expect(input).toBeFocused();
+    await input.fill('frontmatter');
+    for (const group of ['matches', 'pages', 'headings']) {
+      await expect(modal.locator(`[data-hawk-discovery-group="${group}"] a`).first()).toBeVisible();
+    }
+    await expect(disclosure.locator('.hawk-density-btn').first()).toBeHidden();
+    const toggleBounds = await summary.boundingBox();
+    const escapeBounds = await modal.locator('.hawk-modal-esc').boundingBox();
+    expect(toggleBounds.y).toBeCloseTo(escapeBounds.y, 0);
+    expect(toggleBounds.x + toggleBounds.width).toBeLessThan(escapeBounds.x);
+    expect(toggleBounds.height).toBeGreaterThanOrEqual(44);
+
+    await page.keyboard.press('Tab');
+    await expect(summary).toBeFocused();
+    await expect(summary).toHaveAccessibleName('Result density');
+    await page.keyboard.press('Enter');
+    const fit = disclosure.getByRole('button', { name: 'Fit', exact: true });
+    await expect(fit).toHaveAttribute('aria-pressed', 'true');
+    const fitBounds = await fit.boundingBox();
+    const compactBounds = await compact.boundingBox();
+    expect(compactBounds.x).toBeCloseTo(fitBounds.x);
+    expect(compactBounds.y).toBeGreaterThan(fitBounds.y);
+    await page.keyboard.press('Tab');
+    await expect(fit).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(summary).toBeFocused();
+    await expect(fit).toBeHidden();
+    await expect(modal).toBeVisible();
+
+    await summary.click();
+    await compact.click();
+    await expect(summary).toBeFocused();
+    await expect(modal).toHaveAttribute('data-hawk-density', 'compact');
+    await expect(compact).toBeHidden();
+    await page.keyboard.press('Escape');
+    await expect(modal).toHaveCount(0);
+  });
+
+  test('Minimal opens in the playground with its dropdown layout and discovery settings', async ({ page }) => {
+    await page.goto('playground/?preset=minimal');
+    await expect(page.locator('#pg-theme-preset')).toHaveValue('minimal');
+    await expect(page.locator('#pg-density-layout')).toHaveValue('dropdown');
+    for (const field of ['row', 'matches', 'pages', 'headings']) {
+      await expect(page.locator('#pg-discovery-' + field)).toBeChecked();
+    }
+    await page.locator('[data-playground-trigger]').first().click();
+    await expect(page.locator('#hawk-playground-search .hawk-density-disclosure')).toBeVisible();
   });
 
   test('a gallery preset hydrates the editable playground controls', async ({ page }) => {

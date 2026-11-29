@@ -242,10 +242,11 @@ export class HawkSearch {
    *   (`item.isAnchor`) and draws a vertical connector line against its parent page's row above it
    *   (`.hawk-result-item--subpage`), signaling "this is part of that page" at a glance. Set `false`
    *   for a flat list where every row — page or heading match alike — looks the same.
-   * @param {boolean|{density?: boolean|{fit?: boolean, medium?: boolean, compact?: boolean}, escape?: boolean}} [config.headerControls]
+   * @param {boolean|{density?: boolean|{fit?: boolean, medium?: boolean, compact?: boolean, layout?: 'inline'|'dropdown'}, escape?: boolean}} [config.headerControls]
    *   Controls the Fit/Medium/Compact group and Escape button at the right of the search input.
    *   Pass false for a minimal input-only header, or disable either control independently.
    *   A density object can hide individual size buttons; omitted choices remain enabled.
+   *   Set density.layout to 'dropdown' to place the choices in a disclosure beside Escape.
    * @param {string|string[]} [config.excludePages=[]] Page URLs or paths to omit from results.
    *   Matching ignores query strings, hashes, and a trailing slash, so excluding a page also
    *   excludes all of its section/anchor results (e.g. `excludePages: ['/']` omits the home page).
@@ -403,6 +404,7 @@ export class HawkSearch {
         headerControls.density !== false &&
         this.densityChoices.length > 0,
       escape: headerControls !== false && headerControls.escape !== false,
+      densityDropdown: headerControls.density?.layout === 'dropdown',
     };
     const excludedPages = Array.isArray(config.excludePages)
       ? config.excludePages
@@ -759,6 +761,17 @@ export class HawkSearch {
       if (!btn || !this.#root.contains(btn)) return;
       this.setParams({ density: btn.dataset.density });
       this.#persistDensity(btn.dataset.density);
+      this.#closeDensityDropdown(btn);
+    });
+    this.#root.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && this.#closeDensityDropdown(event.target)) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    });
+    this.#root.addEventListener('focusout', (event) => {
+      const dropdown = event.target.closest('.hawk-density-disclosure[open]');
+      if (dropdown && !dropdown.contains(event.relatedTarget)) dropdown.open = false;
     });
 
     this.#input.addEventListener('input', () => {
@@ -845,12 +858,23 @@ export class HawkSearch {
     if (!this.headerControls.density || !this.params.allowDensityToggle) return '';
     const s = this.strings;
     const labels = { fit: s.densityFit, medium: s.densityMedium, compact: s.densityCompact };
-    return `<div class="hawk-density-toggle" role="group" aria-label="${this.#escapeHtml(s.densityGroupLabel)}">${this.densityChoices
+    const label = this.#escapeHtml(s.densityGroupLabel);
+    const group = `<div class="hawk-density-toggle" role="group" aria-label="${label}">${this.densityChoices
       .map(
         (density) =>
           `<button type="button" class="hawk-density-btn" data-density="${density}">${this.#escapeHtml(labels[density])}</button>`
       )
       .join('')}</div>`;
+    if (!this.headerControls.densityDropdown) return group;
+    return `<details class="hawk-density-disclosure"><summary aria-label="${label}" title="${label}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 4h10M5 7h6m-5 4 2 2 2-2"/></svg></summary>${group}</details>`;
+  }
+
+  #closeDensityDropdown(target) {
+    const dropdown = target.closest('.hawk-density-disclosure[open]');
+    if (!dropdown) return false;
+    dropdown.querySelector('summary').focus();
+    dropdown.open = false;
+    return true;
   }
 
   #markup() {
@@ -901,7 +925,7 @@ export class HawkSearch {
   }
 
   #applyParams() {
-    const controls = this.#root.querySelector('.hawk-density-toggle');
+    const controls = this.#root.querySelector('.hawk-density-disclosure, .hawk-density-toggle');
     const showControls = this.headerControls.density && this.params.allowDensityToggle;
     if (controls && !showControls) {
       if (controls.contains(document.activeElement)) this.#input.focus();
@@ -2177,9 +2201,9 @@ export class HawkSearch {
   #getFocusableElements() {
     return [
       this.#input,
-      ...(this.headerControls.density
-        ? Array.from(this.#root.querySelectorAll('.hawk-density-btn'))
-        : []),
+      ...this.#root.querySelectorAll(
+        '.hawk-density-disclosure > summary, :not(.hawk-density-disclosure) > .hawk-density-toggle > button, .hawk-density-disclosure[open] button'
+      ),
       this.#root.querySelector('.hawk-modal-esc'),
       this.#filtersEl.querySelector('.hawk-filter-pill[tabindex="0"]'),
       this.#resultsEl,

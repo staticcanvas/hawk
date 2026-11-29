@@ -339,13 +339,41 @@
   display: none;
 }
 
-.hawk-modal-esc {
+.hawk-modal-esc,
+.hawk-density-disclosure > summary {
   background: transparent;
   border: 1px solid var(--hawk-border-default, #253347);
   border-radius: 6px;
   padding: 0.2rem 0.5rem;
   cursor: pointer;
   color: var(--hawk-text-muted, #64748b);
+}
+
+.hawk-density-disclosure {
+  position: relative;
+  flex: none;
+}
+.hawk-density-disclosure > summary {
+  display: grid;
+  place-items: center;
+  min-inline-size: 2rem;
+  list-style: none;
+}
+.hawk-density-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.hawk-density-disclosure > summary:hover,
+.hawk-density-disclosure[open] > summary {
+  color: var(--hawk-text-primary, #f1f5f9);
+  background: var(--hawk-bg-surface-elevated, #1e293b);
+}
+.hawk-density-disclosure > summary:focus-visible {
+  outline: 2px solid var(--hawk-accent, #38bdf8);
+  outline-offset: 2px;
+}
+.hawk-density-disclosure > summary,
+.hawk-density-disclosure + .hawk-modal-esc {
+  min-block-size: 2rem;
 }
 
 .hawk-density-toggle {
@@ -356,6 +384,33 @@
   border: 1px solid var(--hawk-border-subtle, #1e293b);
   border-radius: calc(var(--hawk-radius, 14px) * 0.6);
   background: var(--hawk-bg-canvas, #0b1220);
+}
+.hawk-density-disclosure > .hawk-density-toggle {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(100% + 0.375rem);
+  inset-inline-end: 0;
+  display: grid;
+  align-items: stretch;
+  min-inline-size: max-content;
+  padding: 0.25rem;
+  border-color: var(--hawk-border-default, #253347);
+  box-shadow: 0 0.5rem 1.25rem rgb(0 0 0 / 0.24);
+}
+.hawk-density-disclosure .hawk-density-btn {
+  padding-inline: 0.75rem;
+  text-align: start;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hawk-density-disclosure[open] > .hawk-density-toggle {
+    animation: hawk-density-slide-in 150ms ease-out;
+  }
+}
+@keyframes hawk-density-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
 }
 .hawk-density-btn {
   background: transparent;
@@ -392,12 +447,23 @@
   .hawk-input-wrap {
     flex-basis: 100%;
   }
+  .hawk-input-wrap:has(+ .hawk-density-disclosure) {
+    flex-basis: 0;
+  }
   .hawk-density-btn,
   .hawk-modal-esc {
     min-height: 2.75rem;
   }
   .hawk-modal-esc {
     margin-inline-start: auto;
+  }
+  .hawk-density-disclosure > summary,
+  .hawk-density-disclosure + .hawk-modal-esc {
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+  }
+  .hawk-density-disclosure + .hawk-modal-esc {
+    margin-inline-start: 0;
   }
 }
 

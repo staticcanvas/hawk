@@ -90,9 +90,13 @@ import '@staticcanvas/hawk/css';
 
 new HawkSearch({
   index: '/pagefind/',
+  preload: true,
   trigger: { container: 'body' },
 });
 ```
+
+`preload: true` warms Pagefind and the initial results during idle time after page load.
+Remove it to load search on first use.
 
 Hawk hydrates Pagefind result fragments in ordered batches: up to 6 requests run concurrently,
 the first completed batch renders immediately, and loading stops once `maxResults` is filled.
@@ -100,8 +104,7 @@ Large or exclusion-heavy indexes are bounded to `maxCandidateResults` candidates
 three times `maxResults`). Both limits are configurable; see the
 [API reference](https://staticcanvas.github.io/hawk/api/).
 
-That is the complete zero-config path — `trigger` renders hawk's own trigger button, so no
-host markup is required. See [Getting started](https://staticcanvas.github.io/hawk/getting-started/)
+`trigger` renders Hawk's own search button. See [Getting started](https://staticcanvas.github.io/hawk/getting-started/)
 in the docs for the full TypeFlow-themed setup, frontmatter/metadata mapping, and every config
 option.
 

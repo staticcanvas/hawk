@@ -1,0 +1,7 @@
+{{- $language := lower .Type -}}
+{{- $key := sha256 (printf "%s\n%s" $language (strings.TrimSuffix "\n" .Inner)) -}}
+{{- with index (site.Data.framework_highlights | default dict) $key -}}
+  <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-{{ $language }}" data-lang="{{ $language }}">{{ . | safeHTML }}</code></pre></div>
+{{- else -}}
+  {{- (transform.HighlightCodeBlock .).Wrapped -}}
+{{- end -}}

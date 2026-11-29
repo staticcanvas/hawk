@@ -5,6 +5,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { generateFrameworkHighlights } from './generate-framework-highlights.mjs';
 
 const projectRoot = resolve(import.meta.dirname, '..');
 const changelogPath = join(projectRoot, 'CHANGELOG.md');
@@ -30,3 +31,4 @@ writeFileSync(packageDataPath, `${JSON.stringify(packageDocument, null, 2)}\n`);
 
 console.log(`Generated ${changelogDataPath} from ${changelogPath}.`);
 console.log(`Generated ${packageDataPath} from ${packagePath}.`);
+await generateFrameworkHighlights(projectRoot);

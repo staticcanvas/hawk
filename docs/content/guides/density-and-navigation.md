@@ -95,11 +95,26 @@ search.setParams({ allowDensityToggle: true });
 This retains the chosen density and the configured individual buttons. An explicit
 `headerControls.density: false` or `headerControls: false` keeps the group disabled.
 
+### Size dropdown
+
+The [Minimal theme](../../themes/) places the size choices in a vertical dropdown beside Escape.
+Use the same header layout and discovery links with any theme:
+
+```js
+new HawkSearch({
+  index: '/pagefind/',
+  headerControls: { density: { layout: 'dropdown' } },
+  discoveryRow: {},
+});
+```
+
+Tab to **Result density** and press Enter or Space to expand it. Choosing a size or pressing
+Escape closes the dropdown and returns focus to its button.
+
 ## Two-pane keyboard navigation
 
-The modal's Tab order is: search input → filter tabs → results pane → preview pane → close. Both
-panes are real focus stops (`tabindex="0"`), so this is reachable from a plain keyboard, not just
-the mouse:
+Tab moves from the search input through the visible header controls, filter tabs, results pane,
+preview pane, and any discovery links. Both panes are focus stops (`tabindex="0"`).
 
 - **Input focused (default):** <kbd>↑</kbd>/<kbd>↓</kbd> move the selection, wrapping around;
   <kbd>Enter</kbd> navigates to the selected result.
