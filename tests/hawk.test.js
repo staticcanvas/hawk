@@ -226,10 +226,11 @@ describe('density', () => {
     localStorage.clear();
   });
 
-  it('defaults to medium and renders the fit/medium/compact toggle', () => {
+  it('defaults to medium and puts the fit/medium/compact choices in a closed slideout', () => {
     const hawk = new HawkSearch({ pagefind: mockPagefind() });
     const root = document.getElementById(hawk.id);
     expect(root.dataset.hawkDensity).toBe('medium');
+    expect(root.querySelector('details.hawk-density-slideout').open).toBe(false);
     const buttons = Array.from(document.querySelectorAll('.hawk-density-btn')).map((b) => b.dataset.density);
     expect(buttons).toEqual(['fit', 'medium', 'compact']);
     expect(document.querySelector('.hawk-density-btn[data-density="medium"]').classList.contains('active')).toBe(true);
@@ -246,8 +247,9 @@ describe('density', () => {
     const hawk = new HawkSearch({
       pagefind: mockPagefind(),
       params: { density: 'compact' },
-      headerControls: { density: { compact: false } },
+      headerControls: { density: { compact: false, layout: 'inline' } },
     });
+    expect(document.querySelector('.hawk-density-disclosure')).toBeNull();
     const buttons = [...document.querySelectorAll('.hawk-density-btn')];
     expect(buttons.map((button) => button.dataset.density)).toEqual(['fit', 'medium']);
     expect(document.getElementById(hawk.id).dataset.hawkDensity).toBe('compact');
@@ -271,10 +273,11 @@ describe('density', () => {
     const hawk = new HawkSearch({
       pagefind: mockPagefind(),
       params: { allowDensityToggle: false, density: 'medium' },
-      headerControls: { density: { fit: false } },
+      headerControls: { density: { fit: false, layout: 'dropdown' } },
     });
     expect(document.querySelector('.hawk-density-toggle')).toBeNull();
     hawk.setParams({ allowDensityToggle: true });
+    expect(document.querySelector('.hawk-density-disclosure:not(.hawk-density-slideout)')).toBeTruthy();
     expect(
       [...document.querySelectorAll('.hawk-density-btn')].map((button) => button.dataset.density)
     ).toEqual(['medium', 'compact']);
@@ -600,9 +603,9 @@ describe('pagefindOptions passthrough', () => {
 });
 
 describe('inlineFilters', () => {
-  it('is a no-op when not enabled — a literal colon stays part of the search term', async () => {
+  it('keeps a literal query when operators are explicitly disabled', async () => {
     const pagefind = mockPagefind();
-    const hawk = new HawkSearch({ pagefind });
+    const hawk = new HawkSearch({ pagefind, inlineFilters: false });
     hawk.open();
     const input = document.querySelector('.hawk-modal-input');
     input.value = 'category:Guides responsive';
@@ -635,7 +638,7 @@ describe('inlineFilters', () => {
     input.value = 'tag:api tag:"multi word" auth';
     input.dispatchEvent(new Event('input'));
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(pagefind.debouncedSearch).toHaveBeenCalledWith('auth', expect.objectContaining({ filters: { tag: ['api', 'multi word'] } }));
+    expect(pagefind.debouncedSearch).toHaveBeenCalledWith('auth', expect.objectContaining({ filters: { tag: { any: ['api', 'multi word'] } } }));
     hawk.destroy();
   });
 
@@ -660,69 +663,83 @@ describe('inlineFilters', () => {
   });
 });
 
-describe('inlineFilters', () => {
-  it('is a no-op when not enabled — a literal colon stays part of the search term', async () => {
+describe('default query operators', () => {
+  function typeQuery(query) {
+    const input = document.querySelector('.hawk-modal-input');
+    input.value = query;
+    input.dispatchEvent(new Event('input'));
+  }
+
+  it('supports plural aliases, spaced commands, custom filters, and indexed sorting', async () => {
+    const pagefind = mockPagefind();
+    const hawk = new HawkSearch({ pagefind, pagefindOptions: { filters: { language: 'en' } } });
+    hawk.open();
+    typeQuery('tags: API authors:"Ada Lovelace" filter: topic=Search sort: date:asc "exact phrase"');
+    await vi.waitFor(() => expect(pagefind.debouncedSearch).toHaveBeenCalledWith('"exact phrase"', {
+      filters: { language: 'en', tag: 'API', author: 'Ada Lovelace', topic: 'Search' },
+      sort: { date: 'asc' },
+    }));
+    expect([...document.querySelectorAll('.hawk-query-badge')].map((badge) => badge.dataset.kind))
+      .toEqual(['tag', 'author', 'filter', 'sort']);
+    hawk.destroy();
+  });
+
+  it('leaves ordinary colon punctuation, URLs, and unfinished operators editable as search text', async () => {
     const pagefind = mockPagefind();
     const hawk = new HawkSearch({ pagefind });
     hawk.open();
-    const input = document.querySelector('.hawk-modal-input');
-    input.value = 'category:Guides responsive';
-    input.dispatchEvent(new Event('input'));
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(pagefind.debouncedSearch).toHaveBeenCalledWith(
-      'category:Guides responsive',
+    typeQuery('ratio: 16:9 https://example.org "tags: API" tags: ');
+    await vi.waitFor(() => expect(pagefind.debouncedSearch).toHaveBeenCalledWith(
+      'ratio: 16:9 https://example.org "tags: API" tags:',
       expect.not.objectContaining({ filters: expect.anything() })
-    );
+    ));
+    expect(document.querySelector('.hawk-query-badge[data-pending]').textContent).toBe('tags:');
     hawk.destroy();
   });
 
-  it('parses a dimension:value token out, filters on it, and searches only the remaining text', async () => {
+  it('passes filter-only queries to Pagefind and restores relevance on request', async () => {
     const pagefind = mockPagefind();
-    const hawk = new HawkSearch({ pagefind, inlineFilters: true });
+    const hawk = new HawkSearch({ pagefind, pagefindOptions: { sort: { date: 'desc' } } });
     hawk.open();
-    const input = document.querySelector('.hawk-modal-input');
-    input.value = 'category:Guides responsive nav';
-    input.dispatchEvent(new Event('input'));
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(pagefind.debouncedSearch).toHaveBeenCalledWith(
-      'responsive nav',
-      expect.objectContaining({ filters: { category: 'Guides' } })
-    );
+    typeQuery('tag:API sort:relevance ');
+    await vi.waitFor(() => expect(pagefind.search).toHaveBeenCalledWith(null, {
+      filters: { tag: 'API' },
+    }));
     hawk.destroy();
   });
 
-  it('keeps spaces in a quoted value and collects repeated dimensions into an array', async () => {
-    const pagefind = mockPagefind();
-    const hawk = new HawkSearch({ pagefind, inlineFilters: true });
-    hawk.open();
-    const input = document.querySelector('.hawk-modal-input');
-    input.value = 'tag:api tag:"multi word" auth';
-    input.dispatchEvent(new Event('input'));
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(pagefind.debouncedSearch).toHaveBeenCalledWith(
-      'auth',
-      expect.objectContaining({ filters: { tag: ['api', 'multi word'] } })
-    );
+  it('shows pending and completed input badges without requiring trailing whitespace', () => {
+    const hawk = new HawkSearch({ pagefind: mockPagefind() });
+    expect(document.querySelector('.hawk-query-badge')).toBeNull();
+    typeQuery('tags: ');
+    expect(document.querySelector('.hawk-query-badge[data-pending]').textContent).toBe('tags:');
+    typeQuery('tags: API');
+    expect(document.querySelector('.hawk-query-badge:not([data-pending])').textContent).toBe('tags: API');
     hawk.destroy();
   });
 
-  it("merges with the active tab's own filter, inline winning on a dimension collision", async () => {
-    const pagefind = mockPagefind();
-    const hawk = new HawkSearch({
-      pagefind,
-      inlineFilters: true,
-      tabs: [{ id: 'guides', label: 'Guides', filter: { category: 'Guides', lang: 'en' } }],
-      defaultTab: 'guides',
+  it('matches all indexed category casings and lets case: require exact spelling', async () => {
+    const pagefind = mockPagefind({
+      filters: vi.fn().mockResolvedValue({ section: { Guides: 2, GUIDES: 1, Reference: 1 } }),
     });
+    const hawk = new HawkSearch({ pagefind, categoryFilterName: 'section', tabs: [] });
     hawk.open();
-    const input = document.querySelector('.hawk-modal-input');
-    input.value = 'category:Reference nav';
-    input.dispatchEvent(new Event('input'));
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(pagefind.debouncedSearch).toHaveBeenCalledWith(
+    typeQuery('category:guides case:section=Reference nav');
+    await vi.waitFor(() => expect(pagefind.debouncedSearch).toHaveBeenLastCalledWith(
       'nav',
-      expect.objectContaining({ filters: { category: 'Reference', lang: 'en' } })
-    );
+      expect.objectContaining({ filters: { section: { any: ['Guides', 'GUIDES', 'Reference'] } } })
+    ));
+    typeQuery('case:section=guides nav');
+    await vi.waitFor(() => expect(pagefind.debouncedSearch).toHaveBeenLastCalledWith(
+      'nav',
+      expect.objectContaining({ filters: { section: 'guides' } })
+    ));
+    typeQuery('filter:section=reference nav');
+    await vi.waitFor(() => expect(pagefind.debouncedSearch).toHaveBeenLastCalledWith(
+      'nav',
+      expect.objectContaining({ filters: { section: 'Reference' } })
+    ));
+    expect(pagefind.filters).toHaveBeenCalledTimes(1);
     hawk.destroy();
   });
 });
@@ -1668,7 +1685,7 @@ describe('result/page metadata', () => {
     // setTimeout-based debounce/search flow — and this test file's own `await new Promise(...)`
     // ticks — keep working exactly as in every other test here.
     const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(new Date('2026-09-16T00:00:00.000Z').getTime());
-    const hawk = await hawkWithResults({ resultDateFormat: 'relative' });
+    const hawk = await hawkWithResults({ showResultDate: true, resultDateFormat: 'relative' });
     const dateEl = document.querySelectorAll('.hawk-result-item')[0].querySelector('.hawk-result-date');
     expect(dateEl.getAttribute('datetime')).toBe('2026-09-09'); // raw value untouched
     expect(dateEl.textContent).toBe('7 days ago');
@@ -1678,7 +1695,7 @@ describe('result/page metadata', () => {
 
   it('crosses over to "months ago" past the day-ladder threshold', async () => {
     const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(new Date('2026-10-19T00:00:00.000Z').getTime());
-    const hawk = await hawkWithResults({ resultDateFormat: 'relative' });
+    const hawk = await hawkWithResults({ showResultDate: true, resultDateFormat: 'relative' });
     const dateEl = document.querySelectorAll('.hawk-result-item')[0].querySelector('.hawk-result-date');
     expect(dateEl.textContent).toBe('1 month ago');
     hawk.destroy();
@@ -1686,14 +1703,14 @@ describe('result/page metadata', () => {
   });
 
   it('defaults resultDateFormat to "timestamp", leaving the raw value as visible text', async () => {
-    const hawk = await hawkWithResults();
+    const hawk = await hawkWithResults({ showResultDate: true });
     const dateEl = document.querySelectorAll('.hawk-result-item')[0].querySelector('.hawk-result-date');
     expect(dateEl.textContent).toBe('2026-09-09');
     hawk.destroy();
   });
 
   it('renders date and tags before the description and keeps the section badge in the preview', async () => {
-    const hawk = await hawkWithResults();
+    const hawk = await hawkWithResults({ showResultDate: true });
     const firstRow = document.querySelectorAll('.hawk-result-item')[0];
     expect(firstRow.querySelector('.hawk-result-meta').nextElementSibling).toBe(
       firstRow.querySelector('.hawk-result-desc')
@@ -1712,7 +1729,7 @@ describe('result/page metadata', () => {
   });
 
   it('omits tags on an anchor/heading sub-result row, since it reuses its parent page meta wholesale', async () => {
-    const hawk = await hawkWithResults();
+    const hawk = await hawkWithResults({ showResultDate: true });
     const rows = document.querySelectorAll('.hawk-result-item');
     const anchorRow = rows[1]; // "A Section" — Page One's sub_result
     expect(hawk.state.matches[1].isAnchor).toBe(true);
@@ -1760,13 +1777,13 @@ describe('result/page metadata', () => {
     hawk.destroy();
   });
 
-  it('can disable result dates and tags independently', async () => {
-    const noDate = await hawkWithResults({ showResultDate: false });
+  it('hides dates by default and controls the date and tag displays independently', async () => {
+    const noDate = await hawkWithResults();
     expect(document.querySelector('.hawk-result-date')).toBeNull();
     expect(document.querySelector('.hawk-result-tag')).toBeTruthy();
     noDate.destroy();
 
-    const noTags = await hawkWithResults({ showResultTags: false });
+    const noTags = await hawkWithResults({ showResultDate: true, showResultTags: false });
     expect(document.querySelector('.hawk-result-date')).toBeTruthy();
     expect(document.querySelector('.hawk-result-tag')).toBeNull();
     expect(document.querySelector('.hawk-preview-header .hawk-meta-badge')).toBeNull();
@@ -1775,6 +1792,7 @@ describe('result/page metadata', () => {
 
   it('uses configurable Pagefind metadata keys for dates and tags', async () => {
     const hawk = await hawkWithResults({
+      showResultDate: true,
       resultDateMetaKey: 'published',
       resultTagsMetaKey: 'topics',
     });
@@ -1833,7 +1851,7 @@ describe('result/page metadata', () => {
         ],
       }),
     });
-    const hawk = new HawkSearch({ pagefind });
+    const hawk = new HawkSearch({ pagefind, showResultDate: true });
     hawk.open();
     await new Promise((resolve) => setTimeout(resolve, 0));
     document.querySelector('.hawk-modal-input').value = 'esc';

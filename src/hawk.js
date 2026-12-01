@@ -14,6 +14,7 @@
  */
 
 import { HawkAnimationInstant } from './hawk-animation-instant.js';
+import { parseHawkQuery, resolveCategoryFilter } from './hawk-query.js';
 
 /** @type {Map<string, import('./hawk-theme-typeflow.js').HawkTheme>} */
 const themeRegistry = new Map();
@@ -218,7 +219,7 @@ export class HawkSearch {
    *   at once. Results are still committed in Pagefind order and rendered after each completed batch.
    * @param {number} [config.maxCandidateResults=maxResults*3] Maximum Pagefind result handles Hawk will
    *   hydrate for one search while backfilling exclusions and expanding heading sub-results.
-   * @param {boolean} [config.showResultDate=true] Renders the Pagefind metadata value named by
+   * @param {boolean} [config.showResultDate=false] Renders the Pagefind metadata value named by
    *   resultDateMetaKey below the result excerpt.
    * @param {string} [config.resultDateMetaKey='date'] Pagefind metadata key used for result dates.
    * @param {'timestamp'|'relative'} [config.resultDateFormat='timestamp'] `'timestamp'` renders
@@ -242,11 +243,12 @@ export class HawkSearch {
    *   (`item.isAnchor`) and draws a vertical connector line against its parent page's row above it
    *   (`.hawk-result-item--subpage`), signaling "this is part of that page" at a glance. Set `false`
    *   for a flat list where every row — page or heading match alike — looks the same.
-   * @param {boolean|{density?: boolean|{fit?: boolean, medium?: boolean, compact?: boolean, layout?: 'inline'|'dropdown'}, escape?: boolean}} [config.headerControls]
+   * @param {boolean|{density?: boolean|{fit?: boolean, medium?: boolean, compact?: boolean, layout?: 'inline'|'dropdown'|'slideout'}, escape?: boolean}} [config.headerControls]
    *   Controls the Fit/Medium/Compact group and Escape button at the right of the search input.
    *   Pass false for a minimal input-only header, or disable either control independently.
    *   A density object can hide individual size buttons; omitted choices remain enabled.
-   *   Set density.layout to 'dropdown' to place the choices in a disclosure beside Escape.
+   *   The default 'slideout' reveals choices inline to the left of the control. Use 'inline'
+   *   for always-visible buttons or 'dropdown' to reveal choices below the control.
    * @param {string|string[]} [config.excludePages=[]] Page URLs or paths to omit from results.
    *   Matching ignores query strings, hashes, and a trailing slash, so excluding a page also
    *   excludes all of its section/anchor results (e.g. `excludePages: ['/']` omits the home page).
@@ -304,11 +306,9 @@ export class HawkSearch {
    * @param {number} [config.maxRecentlyViewed=10] Maximum recently viewed entries retained, newest first.
    * @param {boolean} [config.enableSecondColumn=true] Enables the preview pane. Set `false` to render the
    *   results pane as a single column at every viewport and density.
-   * @param {boolean} [config.inlineFilters=false] Lets a visitor type `dimension:value` tokens (e.g.
-   *   `category:Guides`, `tag:"multi word"`) directly into the search box — parsed out as a Pagefind
-   *   filters object (merged over the active tab's own `filter`, inline wins on a dimension collision)
-   *   and stripped from the text actually searched. Off by default: turning it on changes how a literal
-   *   colon in a normal query behaves (e.g. `"ratio: 16:9"` would get `ratio:` parsed as a filter attempt).
+   * @param {boolean} [config.inlineFilters] Enables tags, author, and category shorthand plus
+   *   `filter:field=value` and `sort:field:asc` in the search input by default.
+   *   Pass true to also accept custom `field:value` shorthand, or false to disable all operators.
    * @param {boolean} [config.previewSections=false] For a page-level match (not an anchor/sub_result — those
    *   already show their one matched section in full), breaks the preview into clickable rows — one per
    *   heading matching `previewSectionSelector`, each with the heading text and a short plain-text excerpt
@@ -379,7 +379,7 @@ export class HawkSearch {
       config.maxCandidateResults,
       this.maxResults * 3
     );
-    this.showResultDate = config.showResultDate !== false;
+    this.showResultDate = config.showResultDate === true;
     this.resultDateMetaKey = config.resultDateMetaKey || 'date';
     this.resultDateFormat = config.resultDateFormat === 'relative' ? 'relative' : 'timestamp';
     this.showResultTags = config.showResultTags !== false;
@@ -404,7 +404,7 @@ export class HawkSearch {
         headerControls.density !== false &&
         this.densityChoices.length > 0,
       escape: headerControls !== false && headerControls.escape !== false,
-      densityDropdown: headerControls.density?.layout === 'dropdown',
+      densityLayout: headerControls.density?.layout ?? 'slideout',
     };
     const excludedPages = Array.isArray(config.excludePages)
       ? config.excludePages
@@ -424,7 +424,8 @@ export class HawkSearch {
     this.recentlyViewedStorageKey = config.recentlyViewedStorageKey || 'hawk:recently-viewed';
     this.maxRecentlyViewed = config.maxRecentlyViewed ?? 10;
     this.enableSecondColumn = config.enableSecondColumn !== false;
-    this.inlineFilters = config.inlineFilters || false;
+    this.inlineFilters = config.inlineFilters !== false;
+    this.#allowCustomQueryFields = config.inlineFilters === true;
     this.previewSections = config.previewSections || false;
     this.previewSectionSelector = config.previewSectionSelector || 'h2, h3';
     this.previewSectionExcerptLength = config.previewSectionExcerptLength ?? 140;
@@ -479,6 +480,9 @@ export class HawkSearch {
   #theme;
   #animation;
   #query;
+  #queryMirror;
+  #allowCustomQueryFields;
+  #indexFiltersPromise;
   #searchGeneration;
   #selectedIndex;
   #matches;
@@ -700,6 +704,7 @@ export class HawkSearch {
 
     this.#input = this.#root.querySelector('.hawk-modal-input');
     this.#inputWrap = this.#root.querySelector('.hawk-input-wrap');
+    this.#queryMirror = this.#root.querySelector('.hawk-query-mirror');
     this.#placeholderGhostEl = this.#root.querySelector('.hawk-input-ghost');
     if (this.#placeholderGhostEl) {
       // Set synchronously so there's no blank gap before rotation starts on open() — the
@@ -778,6 +783,12 @@ export class HawkSearch {
       this.#executeSearch(this.#input.value);
       this.#updatePlaceholderVisibility();
     });
+    if (this.#queryMirror) {
+      const syncScroll = () => (this.#queryMirror.scrollLeft = this.#input.scrollLeft);
+      this.#input.addEventListener('scroll', syncScroll);
+      this.#input.addEventListener('select', syncScroll);
+      this.#input.addEventListener('keyup', syncScroll);
+    }
     this.#input.addEventListener('keydown', (event) => this.#handleListKeydown(event));
     this.#input.addEventListener('focus', () => this.#ensurePagefindLoaded(), { once: true });
 
@@ -865,8 +876,10 @@ export class HawkSearch {
           `<button type="button" class="hawk-density-btn" data-density="${density}">${this.#escapeHtml(labels[density])}</button>`
       )
       .join('')}</div>`;
-    if (!this.headerControls.densityDropdown) return group;
-    return `<details class="hawk-density-disclosure"><summary aria-label="${label}" title="${label}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 4h10M5 7h6m-5 4 2 2 2-2"/></svg></summary>${group}</details>`;
+    const { densityLayout } = this.headerControls;
+    if (densityLayout === 'inline') return group;
+    const slideout = densityLayout !== 'dropdown';
+    return `<details class="hawk-density-disclosure${slideout ? ' hawk-density-slideout' : ''}"><summary aria-label="${label}" title="${label}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 4h10M5 7h6m-5 4 2 2 2-2"/></svg></summary>${group}</details>`;
   }
 
   #closeDensityDropdown(target) {
@@ -885,6 +898,7 @@ export class HawkSearch {
         <div class="hawk-modal-dialog">
           <div class="hawk-modal-header">
             <div class="hawk-input-wrap">
+              ${this.inlineFilters ? '<div class="hawk-query-mirror" aria-hidden="true"></div>' : ''}
               <input class="hawk-modal-input" type="search" placeholder="${this.rotatingPlaceholders.length ? '' : s.inputPlaceholder}" autocomplete="off" spellcheck="false"
                 aria-autocomplete="list" aria-controls="${this.id}-results" />
               ${this.rotatingPlaceholders.length ? `<span class="hawk-input-ghost" aria-hidden="true"></span>` : ''}
@@ -1374,14 +1388,8 @@ export class HawkSearch {
       this.#applyDefaultTabAndRender(this.#withUtilityTabs(this.#normalizeTabs([])));
       return;
     }
-    let categories = [];
-    try {
-      const filters = await this.#pagefind.filters();
-      const values = filters?.[this.categoryFilterName];
-      categories = values ? Object.keys(values) : [];
-    } catch {
-      categories = [];
-    }
+    const filters = await this.#getIndexFilters();
+    const categories = Object.keys(filters?.[this.categoryFilterName] || {});
     this.#applyDefaultTabAndRender(
       this.#withUtilityTabs(
         this.#normalizeTabs(
@@ -1389,6 +1397,15 @@ export class HawkSearch {
         )
       )
     );
+  }
+
+  #getIndexFilters() {
+    return (this.#indexFiltersPromise ??= Promise.resolve()
+      .then(() => this.#pagefind.filters())
+      .catch(() => {
+        this.#indexFiltersPromise = null;
+        return null;
+      }));
   }
 
   #renderFilters() {
@@ -1437,10 +1454,12 @@ export class HawkSearch {
       // another tab shouldn't silently (and confusingly) carry over.
       this.#query = '';
       this.#input.value = '';
+      this.#renderQueryBadges('', []);
       this.#renderPinnedResults();
     } else if (this.#currentTabId === RECENTLY_VIEWED_TAB_ID) {
       this.#query = '';
       this.#input.value = '';
+      this.#renderQueryBadges('', []);
       this.#renderRecentlyViewedResults();
     } else {
       this.#executeSearch(this.#query);
@@ -1469,41 +1488,33 @@ export class HawkSearch {
     }
   }
 
-  /**
-   * Parses `dimension:value` tokens out of a raw query (config.inlineFilters), e.g.
-   * `category:Guides responsive nav` -> `{ filters: { category: 'Guides' }, remainingQuery: 'responsive nav' }`.
-   * A quoted value (`tag:"multi word"`) keeps its spaces; repeating a dimension collects an array
-   * (OR, matching Pagefind's own multi-value filter shape). A no-op (returns `query` unchanged,
-   * `filters: null`) when `inlineFilters` isn't enabled.
-   * @param {string} query
-   * @returns {{filters: Record<string, string|string[]>|null, remainingQuery: string}}
-   */
-  #parseInlineFilters(query) {
-    if (!this.inlineFilters) {
-      return { filters: null, remainingQuery: query };
+  #renderQueryBadges(query, badges) {
+    if (!this.#queryMirror) return;
+    const document = this.#queryMirror.ownerDocument;
+    const content = document.createDocumentFragment();
+    let end = 0;
+    for (const badge of badges) {
+      content.append(query.slice(end, badge.start));
+      const span = document.createElement('span');
+      span.className = 'hawk-query-badge';
+      span.dataset.kind = badge.kind;
+      if (badge.pending) span.dataset.pending = '';
+      span.textContent = query.slice(badge.start, badge.end);
+      content.append(span);
+      end = badge.end;
     }
-    const filters = {};
-    const remainingQuery = query
-      .replace(/(\w+):("[^"]*"|\S+)/g, (_match, dimension, rawValue) => {
-        const value =
-          rawValue.startsWith('"') && rawValue.endsWith('"') ? rawValue.slice(1, -1) : rawValue;
-        if (filters[dimension] === undefined) {
-          filters[dimension] = value;
-        } else if (Array.isArray(filters[dimension])) {
-          filters[dimension].push(value);
-        } else {
-          filters[dimension] = [filters[dimension], value];
-        }
-        return '';
-      })
-      .replace(/\s+/g, ' ')
-      .trim();
-    return { filters: Object.keys(filters).length ? filters : null, remainingQuery };
+    if (badges.length) content.append(query.slice(end));
+    this.#queryMirror.replaceChildren(content);
+    this.#queryMirror.scrollLeft = this.#input.scrollLeft;
   }
 
   async #executeSearch(query) {
     if (this.#destroyed) return;
     this.#query = query;
+    const { filters, remainingQuery, sort, badges, insensitiveCategories } = this.inlineFilters
+      ? parseHawkQuery(query, this.categoryFilterName, this.#allowCustomQueryFields)
+      : { filters: {}, remainingQuery: query, sort: undefined, badges: [] };
+    this.#renderQueryBadges(query, badges);
     this.#renderDiscovery('loading');
     // A search call resolving out of the order it started in is a real race, not a hypothetical
     // one: eagerResults' own empty-query listing (#afterPagefindReady, below) and a query typed
@@ -1518,16 +1529,27 @@ export class HawkSearch {
       return;
     }
 
+    if (insensitiveCategories?.size) {
+      const indexedFilters = await this.#getIndexFilters();
+      if (generation !== this.#searchGeneration || this.#destroyed) return;
+      const field = this.categoryFilterName;
+      filters[field] = resolveCategoryFilter(
+        filters[field],
+        insensitiveCategories,
+        Object.keys(indexedFilters?.[field] || {})
+      );
+    }
+
     const tab = (this.#tabs || []).find((t) => t.id === this.#currentTabId);
-    const { filters: inlineFilters, remainingQuery } = this.#parseInlineFilters(query);
-    const mergedFilters =
-      tab?.filter || inlineFilters ? { ...(tab?.filter || {}), ...(inlineFilters || {}) } : null;
     const options = {
       ...this.pagefindOptions,
       ...(tab?.pagefindOptions || {}),
-      ...(mergedFilters ? { filters: mergedFilters } : {}),
     };
-    const searchTerm = this.inlineFilters ? remainingQuery : query;
+    if (tab?.filter || Object.keys(filters).length) {
+      options.filters = { ...options.filters, ...tab?.filter, ...filters };
+    }
+    if (sort === null) delete options.sort;
+    else if (sort) options.sort = sort;
     let results;
     try {
       // Pagefind treats a real (even empty-string) search term and "no term at all" as two
@@ -1536,9 +1558,11 @@ export class HawkSearch {
       // matching `options.filters` (or every page, with none), unranked. Passing `null` here
       // (not `''`) is what makes eagerResults' listing, and a just-switched tab's own listing,
       // actually populate instead of silently showing zero results forever.
-      ({ results } = searchTerm.trim()
-        ? await this.#pagefind.debouncedSearch(searchTerm, options)
-        : await this.#pagefind.search(null, options));
+      const response = remainingQuery.trim()
+        ? await this.#pagefind.debouncedSearch(remainingQuery, options)
+        : await this.#pagefind.search(null, options);
+      if (!response) return;
+      ({ results } = response);
     } catch (err) {
       // Covers every search call, not just the initial load — a transient failure on a later
       // keystroke (not just Pagefind's runtime failing to load in the first place) shouldn't

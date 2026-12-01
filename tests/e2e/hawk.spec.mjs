@@ -149,6 +149,7 @@ test.describe('hawk against a real Pagefind index in a real browser', () => {
     const preview = page.locator('#hawk-playground-search');
     await expect(preview).toBeVisible();
     await expect(preview.locator('[data-density="compact"]')).toHaveCount(0);
+    await preview.locator('.hawk-density-slideout > summary').click();
     await expect(preview.locator('[data-density="fit"]')).toBeVisible();
     await expect(preview.locator('[data-density="medium"]')).toBeVisible();
   });
@@ -513,12 +514,12 @@ test.describe('hawk against a real Pagefind index in a real browser', () => {
   });
 
   test('Minimal keeps discovery links and puts keyboard-accessible sizes beside Escape', async ({ page }) => {
-    await page.setViewportSize({ width: 360, height: 900 });
+    await page.setViewportSize({ width: 320, height: 900 });
     await page.goto('themes/index.html');
     await page.locator('[data-gallery-theme="minimal"]').click();
     const modal = page.locator('.hawk-modal:visible');
     const input = modal.locator('.hawk-modal-input');
-    const disclosure = modal.locator('.hawk-density-disclosure');
+    const disclosure = modal.locator('.hawk-density-disclosure.hawk-density-slideout');
     const summary = disclosure.locator('summary');
     const compact = disclosure.getByRole('button', { name: 'Compact' });
     await expect(input).toBeFocused();
@@ -538,11 +539,23 @@ test.describe('hawk against a real Pagefind index in a real browser', () => {
     await expect(summary).toHaveAccessibleName('Result density');
     await page.keyboard.press('Enter');
     const fit = disclosure.getByRole('button', { name: 'Fit', exact: true });
+    const medium = disclosure.getByRole('button', { name: 'Medium', exact: true });
     await expect(fit).toHaveAttribute('aria-pressed', 'true');
+    await expect(disclosure.locator('.hawk-density-toggle')).toHaveCSS('opacity', '1');
     const fitBounds = await fit.boundingBox();
+    const mediumBounds = await medium.boundingBox();
     const compactBounds = await compact.boundingBox();
-    expect(compactBounds.x).toBeCloseTo(fitBounds.x);
-    expect(compactBounds.y).toBeGreaterThan(fitBounds.y);
+    const expandedToggleBounds = await summary.boundingBox();
+    const expandedEscapeBounds = await modal.locator('.hawk-modal-esc').boundingBox();
+    expect(fitBounds.x).toBeLessThan(mediumBounds.x);
+    expect(mediumBounds.x).toBeLessThan(compactBounds.x);
+    expect(compactBounds.x + compactBounds.width).toBeLessThan(expandedToggleBounds.x);
+    expect(compactBounds.y + compactBounds.height / 2).toBeCloseTo(
+      expandedToggleBounds.y + expandedToggleBounds.height / 2,
+      0
+    );
+    expect(expandedToggleBounds.x).toBeCloseTo(toggleBounds.x, 0);
+    expect(expandedEscapeBounds.x).toBeCloseTo(escapeBounds.x, 0);
     await page.keyboard.press('Tab');
     await expect(fit).toBeFocused();
     await page.keyboard.press('Escape');
@@ -559,15 +572,15 @@ test.describe('hawk against a real Pagefind index in a real browser', () => {
     await expect(modal).toHaveCount(0);
   });
 
-  test('Minimal opens in the playground with its dropdown layout and discovery settings', async ({ page }) => {
+  test('Minimal opens in the playground with its slideout layout and discovery settings', async ({ page }) => {
     await page.goto('playground/?preset=minimal');
     await expect(page.locator('#pg-theme-preset')).toHaveValue('minimal');
-    await expect(page.locator('#pg-density-layout')).toHaveValue('dropdown');
+    await expect(page.locator('#pg-density-layout')).toHaveValue('slideout');
     for (const field of ['row', 'matches', 'pages', 'headings']) {
       await expect(page.locator('#pg-discovery-' + field)).toBeChecked();
     }
     await page.locator('[data-playground-trigger]').first().click();
-    await expect(page.locator('#hawk-playground-search .hawk-density-disclosure')).toBeVisible();
+    await expect(page.locator('#hawk-playground-search .hawk-density-slideout')).toBeVisible();
   });
 
   test('a gallery preset hydrates the editable playground controls', async ({ page }) => {
@@ -672,7 +685,68 @@ test.describe('hawk against a real Pagefind index in a real browser', () => {
     await expect(page.locator('.hawk-preview-content')).not.toHaveText('');
   });
 
-  test('frontmatter metadata reaches real Pagefind results beneath the description', async ({
+  test('TypeFlow renders long previews immediately and reveals only the visible blocks', async ({ page }) => {
+    const inspectPreview = () => page.evaluate(async () => {
+      const { HawkAnimationTypeflow } = await import('./webutil/libs/hawk-animation-typeflow.mjs');
+      const pane = document.createElement('aside');
+      pane.className = 'hawk-preview-pane';
+      pane.style.cssText = 'position:fixed;top:0;width:400px;height:200px;overflow:auto';
+      const content = document.createElement('div');
+      content.className = 'hawk-preview-content';
+      pane.append(content);
+      document.body.append(pane);
+
+      try {
+        const html = '<p><a href="/guide/" target="_blank">Guide</a></p>'
+          + '<p>Long preview paragraph with enough text to span more than one line.</p>'.repeat(300)
+          + '<pre><code><span class="k">const</span> lastLine = true;</code></pre>'
+          + '<p><a href="java&#9;script:void(0)" onclick="return false">Rejected link</a></p>';
+        const controller = HawkAnimationTypeflow.typeContent(content, html);
+        const { top, bottom } = pane.getBoundingClientRect();
+        const animations = content.getAnimations({ subtree: true });
+        const summary = {
+          paragraphs: content.querySelectorAll('p').length,
+          highlightedTail: content.querySelector('pre code .k')?.textContent,
+          scrollable: pane.scrollHeight > pane.clientHeight,
+          safeLink: content.querySelector('a').getAttribute('rel'),
+          rejectedLink: content.querySelector('p:last-child a').getAttributeNames(),
+          animated: animations.length,
+          offscreenEffect: animations.some(({ effect }) => {
+            const rect = effect.target.getBoundingClientRect();
+            return rect.top < top || rect.bottom > bottom;
+          }),
+        };
+        pane.scrollTop = pane.scrollHeight;
+        pane.dispatchEvent(new Event('scroll'));
+        return {
+          ...summary,
+          cancelled: controller ? !(await controller.promise).completed : false,
+          remaining: content.getAnimations({ subtree: true }).length,
+        };
+      } finally {
+        pane.remove();
+      }
+    });
+
+    const preview = await inspectPreview();
+    expect(preview).toMatchObject({
+      paragraphs: 302,
+      highlightedTail: 'const',
+      scrollable: true,
+      safeLink: 'noopener noreferrer',
+      rejectedLink: [],
+      offscreenEffect: false,
+      cancelled: true,
+      remaining: 0,
+    });
+    expect(preview.animated).toBeGreaterThan(0);
+    expect(preview.animated).toBeLessThanOrEqual(8);
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await inspectPreview()).toMatchObject({ paragraphs: 302, animated: 0, remaining: 0 });
+  });
+
+  test('frontmatter tags appear above the excerpt and dates stay hidden by default', async ({
     page,
   }) => {
     await page.locator('[data-search-trigger]').first().click();
@@ -681,16 +755,62 @@ test.describe('hawk against a real Pagefind index in a real browser', () => {
 
     const result = page.locator('.hawk-result-item[href*="pagefind-setup"]').first();
     await expect(result).toBeVisible();
-    await expect(result.locator('.hawk-result-date')).toHaveText(/^\d{4}-\d{2}-\d{2}$/);
+    await expect(result.locator('.hawk-result-date')).toHaveCount(0);
     await expect(result.locator('.hawk-result-tag')).toContainText([
       'Pagefind',
       'metadata',
       'frontmatter',
     ]);
-    // Tags/date render above the excerpt, not below (hawk.js's #resultMetaMarkup is emitted
-    // before .hawk-result-desc) — see devtracker-pending.md's "left column results are showing
-    // ... 'guide guide date' before the description" for why that ordering is deliberate.
     await expect(result.locator('.hawk-result-meta + .hawk-result-desc')).toBeVisible();
+  });
+
+  test('typed operators show inset badges and filter the real Pagefind index', async ({ page }) => {
+    await page.locator('[data-search-trigger]').first().click();
+    const input = page.locator('.hawk-modal-input');
+    const badges = page.locator('.hawk-query-badge');
+    await input.fill('tags: ');
+    await expect(badges).toHaveText(['tags:']);
+    await expect(badges.first()).toBeVisible();
+    await expect(badges.first()).toHaveAttribute('data-pending', '');
+    await input.fill('tags: "related pages"');
+    await expect(badges).toHaveText(['tags: "related pages"']);
+    const badgePaint = await badges.first().evaluate((badge) => {
+      const style = getComputedStyle(badge, '::before');
+      return {
+        background: style.backgroundColor,
+        outline: style.boxShadow,
+        left: style.insetInlineStart,
+        right: style.insetInlineEnd,
+      };
+    });
+    expect(badgePaint.background).not.toBe('rgba(0, 0, 0, 0)');
+    expect(badgePaint.outline).not.toBe('none');
+    expect(badgePaint).toMatchObject({ left: '-2px', right: '-2px' });
+
+    const query = 'tags: "related pages" filter:category=Guides sort:date:asc frontmatter';
+    await input.fill(query);
+    await expect(badges).toHaveText(['tags: "related pages"', 'filter:category=Guides', 'sort:date:asc']);
+    await expect(page.locator('.hawk-result-item[href*="pagefind-setup"]').first()).toBeVisible();
+    await expect(page.locator('.hawk-result-item:not([href*="pagefind-setup"])')).toHaveCount(0);
+    const inputBounds = await input.boundingBox();
+    const badgeBounds = await badges.first().boundingBox();
+    expect(badgeBounds.x).toBeGreaterThanOrEqual(inputBounds.x);
+    const verticalOffset = badgeBounds.y + badgeBounds.height / 2 - inputBounds.y - inputBounds.height / 2;
+    expect(Math.abs(verticalOffset)).toBeLessThan(1);
+    await expect(input).toHaveValue(query);
+
+    await input.fill('case:category=guides frontmatter');
+    await expect(page.locator('.hawk-results-pane .hawk-empty')).toBeVisible();
+    await input.fill('category:guides frontmatter');
+    await expect(page.locator('.hawk-result-item[href*="pagefind-setup"]').first()).toBeVisible();
+    await input.fill('case:category=Guides frontmatter');
+    await expect(badges).toHaveText(['case:category=Guides']);
+    await expect(page.locator('.hawk-result-item[href*="pagefind-setup"]').first()).toBeVisible();
+
+    await input.press('ControlOrMeta+a');
+    await input.press('Backspace');
+    await expect(badges).toHaveCount(0);
+    await expect(input).toBeFocused();
   });
 
   test('the discovery row uses real Pagefind matches and stacks all groups at 360px', async ({
@@ -866,14 +986,19 @@ test.describe('hawk against a real Pagefind index in a real browser', () => {
     expect(isInsideModal).toBe(true);
   });
 
-  test('the density switcher changes and persists the layout across reopen', async ({ page }) => {
+  test('the default size slideout changes and persists the layout across reopen', async ({ page }) => {
     await page.locator('[data-search-trigger]').first().click();
-    await page.locator('.hawk-density-btn[data-density="compact"]').click();
+    const slideout = page.locator('.hawk-density-slideout');
+    const compact = slideout.getByRole('button', { name: 'Compact', exact: true });
+    await expect(compact).toBeHidden();
+    await slideout.locator('summary').click();
+    await compact.click();
     await expect(page.locator('.hawk-modal')).toHaveAttribute('data-hawk-density', 'compact');
 
     await page.keyboard.press('Escape');
     await page.locator('[data-search-trigger]').first().click();
     await expect(page.locator('.hawk-modal')).toHaveAttribute('data-hawk-density', 'compact');
+    await expect(compact).toBeHidden();
 
     const stored = await page.evaluate(() => localStorage.getItem('hawk:density'));
     expect(stored).toBe('compact');

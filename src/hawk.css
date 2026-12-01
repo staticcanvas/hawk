@@ -304,17 +304,63 @@
   min-width: 0;
 }
 
+.hawk-modal-input,
+.hawk-query-mirror {
+  box-sizing: border-box;
+  font: inherit;
+  font-size: max(1rem, 16px);
+  padding-inline: 2px;
+}
+
 .hawk-modal-input {
+  position: relative;
+  z-index: 1;
   width: 100%;
   background: transparent;
   border: none;
   outline: none;
-  /* 16px minimum — below this, iOS Safari auto-zooms the viewport on focus. */
-  font-size: max(1rem, 16px);
   color: var(--hawk-text-primary, #f1f5f9);
 }
 .hawk-modal-input::placeholder {
   color: var(--hawk-text-muted, #64748b);
+}
+
+.hawk-query-mirror {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0 1.25rem;
+  align-content: center;
+  overflow: hidden;
+  white-space: pre;
+  color: transparent;
+  pointer-events: none;
+}
+.hawk-query-badge {
+  --hawk-query-badge-accent: var(--hawk-accent, #38bdf8);
+  position: relative;
+}
+/* Paint the padding separately to align mirrored text with the native input. */
+.hawk-query-badge::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline: -2px;
+  border-radius: 0.25rem;
+  background: var(--hawk-accent-dim, rgba(56, 189, 248, 0.22));
+  background: color-mix(in srgb, var(--hawk-query-badge-accent) 32%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hawk-query-badge-accent) 62%, transparent);
+}
+.hawk-query-badge[data-pending]::before {
+  opacity: 0.65;
+}
+.hawk-query-badge[data-kind='tag'] {
+  --hawk-query-badge-accent: var(--hawk-accent-alt, #14b8a6);
+}
+.hawk-query-badge[data-kind='author'] {
+  --hawk-query-badge-accent: var(--hawk-query-author-accent, #a78bfa);
+}
+.hawk-query-badge[data-kind='sort'] {
+  --hawk-query-badge-accent: var(--hawk-query-sort-accent, #f59e0b);
 }
 
 /*
@@ -385,7 +431,7 @@
   border-radius: calc(var(--hawk-radius, 14px) * 0.6);
   background: var(--hawk-bg-canvas, #0b1220);
 }
-.hawk-density-disclosure > .hawk-density-toggle {
+.hawk-density-disclosure:not(.hawk-density-slideout) > .hawk-density-toggle {
   position: absolute;
   z-index: 2;
   inset-block-start: calc(100% + 0.375rem);
@@ -402,8 +448,11 @@
   text-align: start;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hawk-density-disclosure[open] > .hawk-density-toggle {
+  .hawk-density-disclosure[open]:not(.hawk-density-slideout) > .hawk-density-toggle {
     animation: hawk-density-slide-in 150ms ease-out;
+  }
+  .hawk-density-slideout[open] > .hawk-density-toggle {
+    animation: hawk-density-slide-left 160ms ease-out;
   }
 }
 @keyframes hawk-density-slide-in {
@@ -411,6 +460,35 @@
     opacity: 0;
     transform: translateY(-0.25rem);
   }
+}
+.hawk-density-slideout {
+  --hawk-density-summary-size: 2rem;
+}
+.hawk-density-slideout > summary {
+  box-sizing: border-box;
+  inline-size: var(--hawk-density-summary-size);
+  padding-inline: 0;
+}
+.hawk-density-slideout[open] {
+  padding-inline-end: calc(var(--hawk-density-summary-size) + 0.375rem);
+}
+.hawk-density-slideout[open] > summary {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+}
+.hawk-density-slideout .hawk-density-btn {
+  padding-inline: 0.5rem;
+}
+@keyframes hawk-density-slide-left {
+  from {
+    opacity: 0;
+    transform: translateX(var(--hawk-density-slide-offset, 0.75rem));
+  }
+}
+.hawk-density-slideout:dir(rtl) {
+  --hawk-density-slide-offset: -0.75rem;
 }
 .hawk-density-btn {
   background: transparent;
@@ -464,6 +542,27 @@
   }
   .hawk-density-disclosure + .hawk-modal-esc {
     margin-inline-start: 0;
+  }
+  .hawk-density-slideout {
+    --hawk-density-summary-size: 2.75rem;
+  }
+}
+
+@container (max-width: 23rem) {
+  .hawk-input-wrap:has(+ .hawk-density-slideout[open]) {
+    flex-basis: 100%;
+  }
+  .hawk-density-slideout[open] {
+    box-sizing: border-box;
+    margin-inline-start: auto;
+  }
+  .hawk-density-slideout[open]:has(+ .hawk-modal-esc) {
+    max-inline-size: calc(100% - 3.25rem);
+  }
+  .hawk-density-slideout .hawk-density-btn {
+    min-inline-size: 0;
+    padding-inline: 0.25rem;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -866,22 +965,15 @@
   padding: 0.05rem 0.28rem;
   border: none;
   border-radius: 999px;
-  /* --hawk-tag-accent (set inline per tag by config.tagAccentColors, see hawk.js's
-     #resultMetaMarkup) takes priority over the whole row's single --hawk-result-accent, so tags
-     within one result can each read as their own subtle color instead of a uniform block —
-     falls back the same as before when tagAccentColors is off.
-     No border, a paler background (12% -> 8%) and a text-color mix pulled toward
-     --hawk-text-secondary rather than --hawk-text-primary (55% vs. the old 75%, toward the
-     muted end rather than the bright one) — reads as a soft, blended hashtag label rather than a
-     bordered chip competing with the title/excerpt for attention. */
+  /* Keep the label readable against the surface with only a trace of its accent. */
   background: color-mix(
     in srgb,
-    var(--hawk-tag-accent, var(--hawk-result-accent, var(--hawk-accent, #38bdf8))) 8%,
+    var(--hawk-tag-accent, var(--hawk-result-accent, var(--hawk-accent, #38bdf8))) 4%,
     transparent
   );
   color: color-mix(
     in srgb,
-    var(--hawk-tag-accent, var(--hawk-result-accent, var(--hawk-accent, #38bdf8))) 55%,
+    var(--hawk-tag-accent, var(--hawk-result-accent, var(--hawk-accent, #38bdf8))) 12%,
     var(--hawk-text-secondary, #94a3b8)
   );
   font-size: 0.64rem;

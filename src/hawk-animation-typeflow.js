@@ -10,7 +10,7 @@ import { createHawkAnimationTypeflow } from './hawk-animation-typeflow-core.js';
  * consumers of `@staticcanvas/hawk/animation-typeflow` get a ready-to-use official integration.
  * The factory still accepts an explicit TypeFlow-compatible instance for custom wiring and tests.
  *
- * Every surface uses Hawk's explicit spatial baseline instead of TypeFlow's own library default
+ * TypeFlow effects use Hawk's explicit spatial baseline instead of TypeFlow's library default
  * (`char`) — `char` and `scramble` are the most computationally expensive
  * typeStyle values (a per-character DOM update, or a full string re-render, on every tick), so
  * they have a practical minimum speed below which frames start dropping. At Hawk's own default
@@ -18,7 +18,8 @@ import { createHawkAnimationTypeflow } from './hawk-animation-typeflow-core.js';
  * them. The baseline is `zoom-in-space`, left-to-right, 2ms, with no cursor; all values remain
  * overridable. `char` and `scramble` remain available by passing either value explicitly via
  * `options`, for anyone who wants that effect and is prepared to raise `speed` accordingly.
- * Every config is overridable via `options`.
+ * Inside a Hawk preview pane the default body is rendered at once, with a brief reveal on
+ * visible blocks. Custom content configuration can still select TypeFlow's full reveal.
  * @module hawk-animation-typeflow
  */
 

@@ -194,6 +194,7 @@ export interface HawkSearchConfig {
   maxResults?: number;
   resultHydrationConcurrency?: number;
   maxCandidateResults?: number;
+  /** Show the result's date metadata. Defaults to false. */
   showResultDate?: boolean;
   resultDateMetaKey?: string;
   resultDateFormat?: 'timestamp' | 'relative';
@@ -202,13 +203,18 @@ export interface HawkSearchConfig {
   resultAccentColors?: string[] | false;
   tagAccentColors?: string[] | false;
   showSubpageConnector?: boolean;
-  /** Configure header controls, including an optional dropdown for the size choices. */
+  /** Configure header controls, including dropdown and slideout layouts for size choices. */
   headerControls?:
     | false
     | {
         density?:
           | boolean
-          | { fit?: boolean; medium?: boolean; compact?: boolean; layout?: 'inline' | 'dropdown' };
+          | {
+              fit?: boolean;
+              medium?: boolean;
+              compact?: boolean;
+              layout?: 'inline' | 'dropdown' | 'slideout';
+            };
         escape?: boolean;
       };
   excludePages?: string | string[];
@@ -229,6 +235,7 @@ export interface HawkSearchConfig {
   recentlyViewedStorageKey?: string;
   maxRecentlyViewed?: number;
   enableSecondColumn?: boolean;
+  /** False disables query operators. True also accepts custom field:value shorthand. */
   inlineFilters?: boolean;
   previewSections?: boolean;
   previewSectionSelector?: string;
