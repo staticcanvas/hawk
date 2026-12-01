@@ -1,16 +1,18 @@
-<div align="center">
-<img src="https://bucket.s3.silvercottage.dev/logos/hawk/hawk-logo.svg" width="128">
+<div align="left">
 
-<br>
+![Hawk Banner](https://bucket.s3.silvercottage.dev/logos/hawk/hawk-logo.svg)
 
-[![license](https://img.shields.io/github/license/staticcanvas/hawk?style=flat-square&logo=github&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://github.com/staticcanvas/hawk/blob/main/LICENSE)
-[![github-actions](https://img.shields.io/github/actions/workflow/status/staticcanvas/hawk/ci.yml?branch=main&style=flat-square&logo=github&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://github.com/staticcanvas/hawk/actions/workflows/ci.yml)
-[![codecov](https://codecov.io/gh/staticcanvas/hawk/graph/badge.svg)](https://codecov.io/gh/staticcanvas/hawk)
-[![documentation](https://img.shields.io/badge/docs-online-7fffd4?style=flat-square&logo=gitbook&logoColor=0bea59)](https://staticcanvas.github.io/hawk)
-[![github-issues](https://img.shields.io/github/issues/staticcanvas/hawk?style=flat-square&logo=github&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://github.com/staticcanvas/hawk/issues)
+# **Hawk**
 
-[![github-release](https://img.shields.io/github/v/release/staticcanvas/hawk?style=flat-square&logo=github&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://github.com/staticcanvas/hawk/releases/latest)
-[![github-tag](https://img.shields.io/github/v/tag/staticcanvas/hawk?style=flat-square&logo=github&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://github.com/staticcanvas/hawk/tags)
+_Themeable, pluggable command-palette search UI for static sites, powered by Pagefind._
+
+[![license](https://img.shields.io/gitlab/license/staticcanvas/hawk?style=flat-square&logo=gitlab&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://gitlab.com/staticcanvas/hawk)
+[![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/staticcanvas/hawk?style=flat-square&logo=gitlab&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://gitlab.com/staticcanvas/hawk/-/pipelines)
+[![codecov](https://codecov.io/gl/staticcanvas/hawk/branch/v0.44.3-release/graph/badge.svg?token=)](https://codecov.io/gl/staticcanvas/hawk)
+[![gitlab-issues](https://img.shields.io/gitlab/issues/open/staticcanvas/hawk?style=flat-square&logo=gitlab&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://gitlab.com/staticcanvas/hawk/-/work_items?sort=created_date&state=opened&first_page_size=20)
+
+[![gitlab-release](https://img.shields.io/gitlab/v/release/staticcanvas/hawk?style=flat-square&logo=gitlab&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://gitlab.com/staticcanvas/hawk/-/releases/permalink/latest)
+[![gitlab-tag](https://img.shields.io/gitlab/v/tag/staticcanvas/hawk?style=flat-square&logo=gitlab&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://gitlab.com/staticcanvas/hawk/-/tags)
 
 [![npm-version](https://img.shields.io/npm/v/@staticcanvas/hawk?style=flat-square&logo=npm&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://www.npmjs.com/package/@staticcanvas/hawk)
 [![npm-downloads](https://img.shields.io/npm/dw/@staticcanvas/hawk?style=flat-square&logo=npm&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://www.npmjs.com/package/@staticcanvas/hawk)
@@ -18,19 +20,17 @@
 [![jsr-version](https://img.shields.io/jsr/v/%40staticcanvas/hawk?style=flat-square&logo=jsr&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://jsr.io/%40staticcanvas/hawk)
 [![jsdelivr-hitsperweek](https://img.shields.io/jsdelivr/npm/hw/@staticcanvas/hawk?style=flat-square&logo=jsdelivr&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://cdn.jsdelivr.net/package/npm/@staticcanvas/hawk)
 
-> Themeable, pluggable command-palette search UI for static sites, powered by Pagefind.
+[![docs-badge](https://bucket.s3.silvercottage.dev/misc/badges/docs.svg)](https://staticcanvas.github.io/hawk/)
+[![playground-badge](https://bucket.s3.silvercottage.dev/misc/badges/playground.svg)](https://staticcanvas.github.io/hawk/playground)
+[![gallery-badge](https://bucket.s3.silvercottage.dev/misc/badges/gallery.svg)](https://staticcanvas.github.io/hawk/themes)
 
 </div>
 
 ---
 
-## Overview
+## **Overview**
 
 Hawk adds a keyboard-accessible search palette to a static site using its Pagefind index. Theme and animation plugins let the palette match the site.
-
-> 🔹 Read the full documentation [here](https://staticcanvas.github.io/hawk/)
-
-> 🔹 Use the playground [here](https://staticcanvas.github.io/hawk/playground/)
 
 <details>
 <summary><strong>📚Table of Contents</strong></summary>
@@ -49,7 +49,7 @@ Hawk adds a keyboard-accessible search palette to a static site using its Pagefi
 
 </details>
 
-## Features
+## **Features**
 
 - **Pagefind-backed** — chunked, lazily-loaded, typo-tolerant search index.
 - **Scale-safe result hydration** — bounded concurrent fragment loading and progressive rendering
@@ -70,7 +70,7 @@ Hawk adds a keyboard-accessible search palette to a static site using its Pagefi
 
 See [Resources](#resources) below for the full feature reference.
 
-## Installation
+## **Installation**
 
 ```bash
 npm install @staticcanvas/hawk
@@ -83,7 +83,7 @@ npm install @staticcanvas/typeflow
 `@staticcanvas/typeflow` is an optional peer dependency — only needed when importing Hawk's
 official TypeFlow animation adapter. Hawk core and the TypeFlow visual theme remain independent.
 
-## Quick start
+## **Quick start**
 
 ```js
 import { HawkSearch } from '@staticcanvas/hawk';
@@ -122,7 +122,7 @@ three times `maxResults`). Both limits are configurable; see the
 in the docs for the full TypeFlow-themed setup, frontmatter/metadata mapping, and every config
 option.
 
-## Build from source
+## **Build from source**
 
 ```bash
 git clone https://github.com/staticcanvas/hawk.git
@@ -141,7 +141,7 @@ npm run docs:serve
 
 See [Development & NPM Scripts](#development-npm-scripts) for the full script reference.
 
-## Acknowledgments
+## **Acknowledgments**
 
 Hawk's development and distribution are supported by these services:
 
@@ -153,7 +153,7 @@ Hawk's development and distribution are supported by these services:
 - [GitHub](https://github.com/) — source hosting, CI/CD, releases, and documentation hosting.
 - [Codecov](https://codecov.io/) — test coverage reporting.
 
-## Resources
+## **Resources**
 
 - **Documentation**: https://staticcanvas.github.io/hawk/
 - **Playground**: https://staticcanvas.github.io/hawk/playground/
@@ -170,7 +170,7 @@ Hawk's development and distribution are supported by these services:
 - **Changelog**: [`CHANGELOG.md`](CHANGELOG.md)
 - **Issues**: https://github.com/staticcanvas/hawk/issues
 
-## Contributing
+## **Contributing**
 
 Contributions are welcome. For a substantial change, first open an
 [issue](https://github.com/staticcanvas/hawk/issues) to discuss the proposal. For smaller fixes:
@@ -185,14 +185,14 @@ Contributions are welcome. For a substantial change, first open an
 
    [<img src="https://img.shields.io/badge/Open_Pull_Request-github-orange?style=for-the-badge&logo=github" alt="Open a GitHub pull request">](https://github.com/staticcanvas/hawk/compare/develop...)
 
-## Links
+## **Links**
 
 - [GitHub repository](https://github.com/staticcanvas/hawk)
 - [Issue tracker](https://github.com/staticcanvas/hawk/issues)
 - [npm package](https://www.npmjs.com/package/@staticcanvas/hawk)
 - [JSR package](https://jsr.io/@staticcanvas/hawk)
 
-## Development & NPM Scripts
+## **Development & NPM Scripts**
 
 | Script                                           | Purpose                                                                                                                                                                                                                                       |
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -215,7 +215,7 @@ Contributions are welcome. For a substantial change, first open an
 | `npm run check:quality`                          | Builds, checks the bundle size, and runs the Vitest suite                                                                                                                                                                                     |
 | `npm run bench:size`                             | Compares bundle sizes against a selected Git reference                                                                                                                                                                                        |
 
-## License
+## **License**
 
 Distributed under the MIT License. See [`LICENSE`](LICENSE) for details.
 

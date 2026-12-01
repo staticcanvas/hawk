@@ -1,26 +1,24 @@
+
+
 <!-- rivet:release-notes:start -->
 
-# Hawk 0.43.9
+Generated from `v0.43.8-release..HEAD` for Hawk.
 
-## Fixed
+### Added
 
-- Publish the staged npm package with the package README and entrypoints at the correct paths. Reject accidental publication from the repository root and validate artifacts before and after transfer.
-- Apply `setParams({ allowDensityToggle })` immediately so an existing search instance can hide and restore its size controls without losing the selected density.
+- Polish query badges, density controls, and previews. ([711532d](https://github.com/staticcanvas/hawk/commit/711532d8c40832dfff51eaf6ec3a1c3a11ee41fc) — @sgkens)
+- Complete Hawk 0.43.9 release candidate. ([9f375b9](https://github.com/staticcanvas/hawk/commit/9f375b93d29d6b3c1e24768db9fa9481a77655da) — @sgkens)
+
+### Changed
+
+- Update bun.locl and hawk build artifacts for hugo docs site. ([8d82882](https://github.com/staticcanvas/hawk/commit/8d828825726e41e6c0185d7e0ceb518afda59daf) — @sgkens)
+- Finalize Hawk 0.43.9 metadata. ([674d652](https://github.com/staticcanvas/hawk/commit/674d6528a037c301910b2571c3268ad224023f96) — @sgkens)
+- Prepare Hawk 0.43.9. ([aa274de](https://github.com/staticcanvas/hawk/commit/aa274deecdb6f6aad14fce07fd1d756688ab6d0e) — @sgkens)
+
+### Fixed
+
 - Prevent startup flicker and improve code highlighting. ([6edc666](https://github.com/staticcanvas/hawk/commit/6edc666737d28920cef7d1132ad2a740d18c717b) — @sgkens)
 - Retry failed Pagefind module imports. ([eba79ed](https://github.com/staticcanvas/hawk/commit/eba79ed35508dd8a58ca3649b138ce5ca33e201e) — @sgkens)
-
-## Changed
-
-- Add opt-in background search preloading after page load, with shared initialization, cancellation on destruction, and retry after a speculative failure.
-- Allow individual Fit, Medium, and Compact buttons to be omitted through `headerControls.density`; keep the existing defaults and add playground controls for each choice.
-- Add the Minimal theme preset with query matches, related pages, headings, and a keyboard-accessible size dropdown beside Escape. Any theme can opt into the dropdown through `headerControls.density.layout`.
-- Enable background preloading in the quick-start and playground examples.
-- Highlight Hugo, Astro, Jekyll, and Eleventy examples with the docs palette in both themes.
-- Refine the size switcher, theme state colors, preview surfaces, shadows, and scrollbars while retaining existing palettes.
-- Include `README-npm.md` in the GitHub release description alongside release notes, package links, and usage examples.
-- Complete animation/theme method documentation and add checks that keep npm declarations, JSR declarations, the implementation contract, and the animation guide aligned.
-- Add a reusable GitLab-to-GitHub JavaScript library migration handoff.
-
-Generated from `v0.43.8-release..HEAD` for Hawk `0.43.9`.
+- Validate staged registry README and package layout. ([60a26ce](https://github.com/staticcanvas/hawk/commit/60a26ce4fbd255035320feffa35a9e43619064b2) — @sgkens)
 
 <!-- rivet:release-notes:end -->
