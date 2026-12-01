@@ -51,6 +51,7 @@ or sort values:
 
 ```js
 import { HawkSearch } from '@staticcanvas/hawk';
+import '@staticcanvas/hawk/css';
 import '@staticcanvas/hawk/theme-typeflow/css';
 import { HawkThemeTypeflow } from '@staticcanvas/hawk/theme-typeflow';
 
@@ -63,9 +64,7 @@ new HawkSearch({
   preload: true,
   resultHydrationConcurrency: 6,
   maxCandidateResults: 54,
-  showResultDate: true,
   showResultTags: true,
-  headerControls: false,
 });
 ```
 
@@ -78,13 +77,24 @@ dialog. It honors Save-Data. The library keeps lazy loading as the default; call
 Concurrent preloads and opening share initialization, and a failed preload can be
 retried when the visitor opens search.
 
-To keep selected size controls visible instead of the input-only header above:
+Try `tags: Pagefind sort:date:desc` with the indexed fields above. Operators appear as editable
+badges inside the input as you type. Search also supports `author:"Ada Lovelace"` and
+`filter:category=Guides` when those fields are indexed. `category:guides` ignores case. Use
+`case:category=Guides` to require exact case. Result dates are hidden by default. Set
+`showResultDate: true` to display them.
+
+By default, the **Result density** button beside Escape slides Fit, Medium, and Compact out
+to the left. Hawk remembers the visitor's choice. Use `layout: 'dropdown'` for a vertical
+list, `headerControls: { density: false }` to hide the size control, or
+`headerControls: false` for a search-only header.
+
+To keep Medium and Compact visible in the header:
 
 ```js
 new HawkSearch({
   index: '/pagefind/',
   preload: true,
-  headerControls: { density: { fit: false, medium: true, compact: true } },
+  headerControls: { density: { layout: 'inline', fit: false } },
 });
 ```
 

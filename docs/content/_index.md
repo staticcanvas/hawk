@@ -39,7 +39,7 @@ features:
   - title: Fit, medium, or compact
     icon: layout
     href: guides/density-and-navigation/
-    body: An in-modal <strong>density switcher</strong> persists the visitor's choice alongside <em>auto viewport-scaled modals</em>, position offsets, and column layouts.
+    body: A <strong>slideout size control</strong> beside Escape remembers the visitor's choice alongside <em>auto viewport-scaled modals</em>, position offsets, and column layouts.
   - title: Keyboard-first
     icon: keyboard
     href: api/#instance-methods

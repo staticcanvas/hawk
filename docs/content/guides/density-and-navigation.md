@@ -36,9 +36,9 @@ Density composes with the existing `breakpoint`: whichever forces single-column 
 
 ### The in-modal switcher
 
-By default (`params.allowDensityToggle: true`) hawk renders a Fit/Medium/Compact button group in
-the modal header, calling `search.setParams({ density })` internally. The visitor's last choice
-persists to `localStorage` (`hawk:density`) and is read back on the next construction — unless
+By default, the **Result density** button beside Escape reveals Fit, Medium, and Compact in a
+row to its left. Selecting a size calls `search.setParams({ density })` internally. Hawk saves
+the visitor's choice in `localStorage` (`hawk:density`) and restores it on the next construction unless
 `config.params.density` is set explicitly, which always wins over a stored preference. Set
 `allowDensityToggle: false` to fix density via config only and hide the switcher.
 
@@ -95,21 +95,23 @@ search.setParams({ allowDensityToggle: true });
 This retains the chosen density and the configured individual buttons. An explicit
 `headerControls.density: false` or `headerControls: false` keeps the group disabled.
 
-### Size dropdown
+### Size control layouts
 
-The [Minimal theme](../../themes/) places the size choices in a vertical dropdown beside Escape.
-Use the same header layout and discovery links with any theme:
+Use `'inline'` to keep the size buttons visible in the header.
 
 ```js
 new HawkSearch({
   index: '/pagefind/',
-  headerControls: { density: { layout: 'dropdown' } },
-  discoveryRow: {},
+  headerControls: { density: { layout: 'inline' } },
 });
 ```
 
-Tab to **Result density** and press Enter or Space to expand it. Choosing a size or pressing
-Escape closes the dropdown and returns focus to its button.
+Use `'dropdown'` for a vertical list below the button or `'slideout'` to explicitly select the
+default.
+
+In the slideout and dropdown, tab to **Result density** and press Enter or Space to expand it.
+Choosing a size or pressing Escape closes the choices and returns focus to the button. The
+animation respects the visitor's reduced-motion preference.
 
 ## Two-pane keyboard navigation
 

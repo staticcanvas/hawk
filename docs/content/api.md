@@ -37,20 +37,20 @@ related:
 | `pagefindOptions`              | `object`                                                                               | `{}`                                                      | Raw options merged into every `search()`/`debouncedSearch()` call, primarily `filters` and `sort`. A tab's own `pagefindOptions` overrides this per-tab.                                                                     |
 | `pagefindInitOptions`          | `object`                                                                               | `{}`                                                      | Options passed to Pagefind before initialization, including excerpt length, exact diacritics, ranking defaults, highlighting, cache tags, index weight, and worker behavior.                                                 |
 | `pagefindMergeIndexes`         | `{ bundlePath, options? }[]`                                                           | `[]`                                                      | Additional Pagefind bundles merged before filters and tabs are derived. Cross-origin indexes require CORS headers.                                                                                                           |
-| `inlineFilters`                | `boolean`                                                                              | `false`                                                   | Parses `dimension:value` tokens out of the typed query as filters. See [Inline filter syntax](#inline-filter-syntax).                                                                                                        |
+| `inlineFilters`                | `boolean`                                                                              | built-in operators enabled                                | `false` disables query operators. `true` also enables custom `field:value` shorthand. See [Inline filter syntax](#inline-filter-syntax). |
 | `categoryFilterName`           | `string`                                                                               | `'category'`                                              | The Pagefind filter dimension used for the auto-derived tabs and the `categories` shorthand.                                                                                                                                 |
 | `maxResults`                   | `number`                                                                               | `18`                                                      | Maximum rendered result rows.                                                                                                                                                                                                |
 | `resultHydrationConcurrency`   | `number`                                                                               | `6`                                                       | Maximum Pagefind result fragments hydrated concurrently. Completed batches render progressively while preserving Pagefind order.                                                                                            |
 | `maxCandidateResults`          | `number`                                                                               | `maxResults * 3`                                          | Maximum Pagefind result handles Hawk hydrates per search while backfilling exclusions and expanding heading results.                                                                                                         |
-| `showResultDate`               | `boolean`                                                                              | `true`                                                    | Shows `meta[resultDateMetaKey]` beneath each result excerpt when present.                                                                                                                                                    |
+| `showResultDate`               | `boolean`                                                                              | `false`                                                   | Shows `meta[resultDateMetaKey]` in the result metadata row when present. |
 | `resultDateMetaKey`            | `string`                                                                               | `'date'`                                                  | Pagefind metadata key used for result dates.                                                                                                                                                                                 |
 | `resultDateFormat`             | `'timestamp' \| 'relative'`                                                            | `'timestamp'`                                              | `'relative'` renders the raw value as relative time ("7 days ago", "last month") via `Intl.RelativeTimeFormat`. The `<time datetime>` attribute always keeps the raw value.                                                 |
-| `showResultTags`               | `boolean`                                                                              | `true`                                                    | Shows comma-separated `meta[resultTagsMetaKey]` values as tags beneath each result excerpt. Also sets whether the `meta.section` tag appears. Page-level matches only — an anchor/heading sub-result reuses its parent page's meta wholesale, so it never repeats the same tags.       |
+| `showResultTags`               | `boolean`                                                                              | `true`                                                    | Shows comma-separated `meta[resultTagsMetaKey]` values and the `meta.section` tag above the excerpt on page-level matches. |
 | `resultTagsMetaKey`            | `string`                                                                               | `'tags'`                                                  | Pagefind metadata key used for result tags.                                                                                                                                                                                  |
 | `resultAccentColors`           | `string[] \| false`                                                                    | `false`                                                   | Pastel colors rotated across whole result rows (title, tags, badges uniformly). `false` disables the accent treatment.                                                                                                       |
 | `tagAccentColors`               | `string[] \| false`                                                                    | a built-in pastel range                                   | Pastel colors rotated across the tags *within* a single result — independent of `resultAccentColors`, resets per row. `false` disables it and falls back to `resultAccentColors`/`--hawk-accent`.                           |
 | `showSubpageConnector`         | `boolean`                                                                              | `true`                                                    | Indents an anchor/heading match and draws a connector line against its parent page's row above it. `false` renders every row — page or heading match alike — flat.                                                          |
-| `headerControls` | `false \| { density?: boolean \| { fit?, medium?, compact?, layout?: 'inline' \| 'dropdown' }, escape?: boolean }` | both enabled | Controls header actions. Set `density.layout` to `'dropdown'` to open size choices beside Escape. Set a size to `false` to hide it. `false` hides all header actions. |
+| `headerControls` | `false \| { density?: boolean \| { fit?, medium?, compact?, layout?: 'inline' \| 'dropdown' \| 'slideout' }, escape?: boolean }` | size slideout and Escape | The default `'slideout'` reveals sizes to the left of the button beside Escape. Use `'inline'` for always-visible sizes or `'dropdown'` for a vertical list. Set a size to `false` to hide it. `headerControls: false` hides all header actions. |
 | `backdrop`                     | `{ color?, gradient?, opacity?, blur? }`                                               | `{}`                                                       | Customizes the modal scrim independently of the theme's own `--hawk-backdrop*` tokens. `gradient` replaces `color` when set. Unset keys fall back to the theme.                                                              |
 | `excludePages`                 | `string \| string[]`                                                                   | `[]`                                                      | Page URLs or paths omitted from results. Query strings, hashes, and trailing slashes are ignored; excluding a page excludes its section results too.                                                                         |
 | `contentSelector`              | `string`                                                                               | `'[data-pagefind-body]'`                                  | Selects the preview pane's content from a fetched result page. See [Rich preview content](#rich-preview-content).                                                                                                            |
@@ -137,7 +137,7 @@ new HawkSearch({
   maxResults: 18,
   resultHydrationConcurrency: 6,
   maxCandidateResults: 54,
-  showResultDate: true,
+  showResultDate: false,
   resultDateMetaKey: 'date',
   resultDateFormat: 'timestamp',
   showResultTags: true,
@@ -149,7 +149,6 @@ new HawkSearch({
   excludePages: [],
   contentSelector: '[data-pagefind-body]',
   disableDefaultMarkdownStyles: false,
-  inlineFilters: false,
   previewSections: false,
   previewSectionSelector: 'h2, h3',
   previewSectionExcerptLength: 140,
@@ -354,13 +353,16 @@ instead — with a `console.warn` naming the failure — rather than leaving the
 
 ### Inline filter syntax
 
-With `inlineFilters: true`, typing `category:Guides responsive nav` parses out
-`{ category: 'Guides' }` as a filter and searches only `responsive nav`. A quoted value
-(`tag:"multi word"`) keeps its spaces; repeating a dimension collects an array (OR, the same
-shape as `HawkTab.filter`). Merges with the active tab's own `filter` — inline wins on a
-dimension collision. Off by default: enabling it changes how a literal colon in a normal query
-behaves (e.g. `"ratio: 16:9"` would get `ratio:` parsed as a filter attempt). See
-[Pagefind setup]({{< relref "/guides/pagefind-setup" >}}#inline-filter-syntax).
+The search box supports tag, author, and category shortcuts, explicit filters, and sorting by
+default. For example, `tags:API sort:date:desc responsive nav` searches for `responsive nav`,
+limits matches to the indexed `tag` value `API`, and sorts by date newest first. Operators
+appear as editable badges as you type. Category values ignore case by default, and
+`case:category=Guides` requires the indexed case exactly.
+
+Query filters merge with the configured filters and override the same field. Repeating a filter
+matches any of its values. Different fields must all match. Set `inlineFilters: true` to also
+allow custom `field:value` shorthand or `false` to turn operators off. See
+[Pagefind setup]({{< relref "/guides/pagefind-setup" >}}#inline-filter-syntax) for syntax and examples.
 
 ## Theming
 
@@ -487,8 +489,8 @@ prose under a single heading is better served leaving `previewSections` off.
 
 Every match carries `meta: Record<string, string>` — Pagefind's full `data.meta` object for that
 page (sub-results/anchors reuse their parent page's `meta`, so it is consistent whichever row
-you select). `meta.date` renders below the excerpt by default. Comma-separated `meta.tags`
-values render beside it as tags, with `meta.section` included when present. Anchor/sub-result
+you select). Comma-separated `meta.tags` values render above the excerpt with a faint accent,
+with `meta.section` included when present. Dates are hidden by default. Anchor/sub-result
 rows are indented beneath page rows.
 
 Both display groups are optional and their source keys are configurable:
@@ -503,10 +505,9 @@ new HawkSearch({
 });
 ```
 
-Set either `showResultDate` or `showResultTags` to `false` to hide that group without
-removing its values from `HawkMatch.meta`. Tags never render on an anchor/heading sub-result row
-either way — it reuses its parent page's meta wholesale, so showing them again there would just
-duplicate the page row above it; the date isn't page-identity the same way, so it still renders.
+Set `showResultDate: true` to display dates and `showResultTags: false` to hide tags.
+Both values stay available through `HawkMatch.meta`. Tags appear on page rows. Dates can also display
+on anchor/heading rows when enabled.
 See
 [Pagefind setup — Mapping frontmatter into Pagefind]({{< relref "/guides/pagefind-setup" >}}#mapping-frontmatter-into-pagefind)
 for Hugo layout examples.
