@@ -255,7 +255,7 @@ Frontmatter fields map to Pagefind indexing attributes according to how Hawk and
 | ------------------------ | -------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `category`, `categories` | String or array of strings | `data-pagefind-filter="category"`<br>`data-pagefind-meta="category"` | Filter & Metadata: powers auto-derived tabs, inline query filters (`category:Guides`), and `item.meta.category`.                                  |
 | `author`, `authors`      | String or array of strings | `data-pagefind-filter="author"`<br>`data-pagefind-meta="author"`     | Filter & Metadata: filterable via inline queries (`author:Ada`) and accessible on `item.meta.author`.                                             |
-| `date`, `.Lastmod`       | ISO string (`YYYY-MM-DD`)  | `data-pagefind-meta="date"`<br>`data-pagefind-sort="date"`           | Metadata & Sort: renders beneath excerpts via `showResultDate` and enables chronology ordering via `sort: { date: 'desc' }`.                      |
+| `date`, `.Lastmod`       | ISO string (`YYYY-MM-DD`)  | `data-pagefind-meta="date"`<br>`data-pagefind-sort="date"`           | Metadata & Sort: enables `sort:date:desc` and appears in results when `showResultDate: true`. |
 | `tags`                   | String or array of strings | `data-pagefind-filter="tag"`<br>`data-pagefind-meta="tags"`          | Filter & Metadata: individual tags enable filtering (`tag:Metadata`), comma-delimited metadata enables result-item tag badges with deduplication. |
 
 ```js
@@ -268,8 +268,8 @@ new HawkSearch({
 });
 ```
 
-Set `showResultDate: false` or `showResultTags: false` independently when that metadata
-should remain available through `HawkMatch.meta` but not appear in the results column.
+Dates are hidden by default. Set `showResultDate: true` to show them or `showResultTags: false`
+to hide tags. The metadata remains available through `HawkMatch.meta`.
 When `discoveryRow` is enabled, it consumes this same result shape: marked indexed excerpts
 provide query terms, `meta.title` and result URLs provide page links, and Pagefind `sub_results`
 provide heading fragments. It does not read source frontmatter or fetch pages to build the row.
@@ -335,23 +335,30 @@ called and the pills render synchronously on mount instead of waiting for Pagefi
 
 ## Inline filter syntax
 
-Tabs are one way to scope by filter — `inlineFilters: true` lets a visitor do it themselves,
-typing the same `dimension:value` shape directly into the search box:
+Type a filter or sort operator directly into Hawk's search box. A space after the operator's
+colon highlights the prefix while you type its value. The complete operator appears as a badge
+with or without a trailing space. Edit or delete it just like the rest of the query.
 
-```js
-new HawkSearch({ index: '/pagefind/', inlineFilters: true });
-```
+Try `tags: Pagefind sort:date:desc` in the docs search to browse pages tagged Pagefind
+from newest to oldest.
 
-```text
-category:Guides responsive nav
-```
+| Query | Effect |
+| --- | --- |
+| `tags: Pagefind` | Filter on the indexed `tag` field. `tag:` also works. |
+| `authors:"Ada Lovelace"` | Filter on the indexed `author` field. `author:` also works. |
+| `category:guides responsive nav` | Filter by category regardless of case and search for `responsive nav`. |
+| `case:category=Guides` | Require the exact indexed category value `Guides`. |
+| `filter:topic=Search` | Use any named Pagefind filter. `filter:topic:Search` also works. |
+| `sort:date:asc` | Sort on the indexed `date` field, oldest first. `sort:date` defaults to descending. |
+| `sort:relevance` | Restore Pagefind's relevance order, overriding the tab's or site's configured sort. |
 
-parses out `{ category: 'Guides' }` as a filter and searches only `responsive nav` — the same
-filter dimensions `data-pagefind-filter` already marks pages with, `tags`/`category`/anything
-else, no separate configuration to keep in sync. A quoted value (`tag:"multi word"`) keeps its
-spaces; repeating a dimension collects an array, same OR semantics as `tabs[].filter`. It merges
-with whichever tab is active rather than replacing it — inline wins on a dimension collision.
+Use double quotes around filter values that contain spaces. Category filters ignore case by
+default; other filters use the indexed spelling.
+Repeat an operator on the same field to match any of its values. Filtering on different fields
+requires a match for each field. Operators work without a search term. Quote a search phrase
+to pass it through to Pagefind unchanged.
 
-Off by default, because it changes how a literal colon in a normal query behaves — `"ratio: 16:9"`
-would get `ratio:` parsed as a filter attempt. Turn it on for a docs set where visitors are likely
-to know (or discover) the filter dimensions in play; leave it off otherwise.
+Tag, author, and category shorthand are available by default. Set `inlineFilters: true` to
+permit custom shorthand such as `topic:Search`, or `inlineFilters: false` to disable operators.
+Custom fields need a matching [Pagefind filter](https://pagefind.app/docs/filtering/) or
+[sort field](https://pagefind.app/docs/sorts/) in the index.

@@ -55,12 +55,13 @@ Hawk adds a keyboard-accessible search palette to a static site using its Pagefi
 - **Scale-safe result hydration** — bounded concurrent fragment loading and progressive rendering
   keep Hawk's network and DOM work predictable for both small and very large indexes.
 - **Developer-configured tabs** — auto-derived category pills, or explicit Pagefind-filter tabs.
-- **Fit / medium / compact** density modes with a persisted in-modal toggle.
+- **Fit / medium / compact** density modes with a slideout control and a saved preference.
 - **Two-pane keyboard navigation** — Tab between input, filters, results, and preview.
 - **Configurable layout** — scale, position, offset, columns, and a JS-driven breakpoint.
 - **Theme and animation plugin systems** — a TypeFlow typewriter driver ships built-in, alongside
   a zero-dependency instant driver.
-- **Structured inline filters** — `category:Guides responsive` parses out a filter as you type.
+- **Search operators** — narrow results with `tags:API`, `author:"Ada Lovelace"`, or
+  `filter:category=Guides`, and change order with `sort:date:desc`.
 - **Result metadata** — dates, tags, related pages, and a pin system, each independently themeable
   and configurable.
 - **Built-in trigger element** and Pagefind attribution, so no hand-built markup is required.
@@ -97,6 +98,19 @@ new HawkSearch({
 
 `preload: true` warms Pagefind and the initial results during idle time after page load.
 Remove it to load search on first use.
+
+The **Result density** button beside Escape slides Fit, Medium, and Compact out to the left.
+Hawk remembers the visitor's choice. Set `headerControls.density.layout` to `'inline'` for
+always-visible buttons or `'dropdown'` for a vertical list. Set `headerControls.density` to
+`false` to hide the size control while keeping Escape.
+
+Try `tags: Pagefind sort:date:desc` to browse tagged pages newest first. A space after an
+operator's colon shows a badge while you type its value. Edit the badge as ordinary input text.
+`category:guides` matches `Guides` regardless of case. Use `case:category=Guides` to require exact
+case. Result dates are hidden by default. Set `showResultDate: true` to show them.
+
+The default TypeFlow preview reveal animates only visible content. The rest of the preview is
+ready to scroll as soon as the page content loads.
 
 Hawk hydrates Pagefind result fragments in ordered batches: up to 6 requests run concurrently,
 the first completed batch renders immediately, and loading stops once `maxResults` is filled.

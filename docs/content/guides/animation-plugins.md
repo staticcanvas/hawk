@@ -83,9 +83,12 @@ The factory accepts complete TypeFlow configuration objects for `title`, `anchor
 | `zoom-in-space`                             | Type and erase     | Uses perspective depth and scale.                |
 | `end`, `start`, `center`, `fade`, `instant` | Erase              | Additional erase-only strategies.                |
 
-Every built-in surface uses the same explicit baseline: `typeStyle: 'zoom-in-space'`,
-`direction: 'left'`, `speed: 2`, and `cursor: ''`. This prevents the wrapper, documentation search,
-gallery, and playground themes from falling through to TypeFlow's own library default (`char`).
+Titles and rotating placeholders use `typeStyle: 'zoom-in-space'`, `direction: 'left'`,
+`speed: 2`, and `cursor: ''`. A default preview renders its complete content as soon as it is
+available. A short reveal plays on the blocks already visible in the preview pane. Scrolling or
+interacting with the preview clears that effect, and reduced motion skips it.
+
+Changing the preview's `content` effect settings opts into TypeFlow's full content animation.
 `char` and `scramble` are the most computationally expensive typeStyle values — `char` updates the
 DOM per character and `scramble` re-renders the full string on every tick — so both have a
 practical minimum speed below which frames start dropping, and neither is used by any of Hawk's
