@@ -5,44 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.43.9]
-
-> 2026-11-30
+## [Unreleased]
 
 <!-- rivet:changelog:start -->
 
-### Fixed
+### Added
 
-- Publish the staged npm package with the package README and entrypoints at the correct paths. Reject accidental publication from the repository root and validate artifacts before and after transfer.
-- Apply `setParams({ allowDensityToggle })` immediately so an existing search instance can hide and restore its size controls without losing the selected density.
-- Prevent startup flicker and improve code highlighting. ([6edc666](https://github.com/staticcanvas/hawk/commit/6edc666737d28920cef7d1132ad2a740d18c717b) — @sgkens)
-- Retry failed Pagefind module imports. ([eba79ed](https://github.com/staticcanvas/hawk/commit/eba79ed35508dd8a58ca3649b138ce5ca33e201e) — @sgkens)
+- Polish query badges, density controls, and previews. ([711532d](https://github.com/staticcanvas/hawk/commit/711532d8c40832dfff51eaf6ec3a1c3a11ee41fc) — @sgkens)
+- Complete Hawk 0.43.9 release candidate. ([9f375b9](https://github.com/staticcanvas/hawk/commit/9f375b93d29d6b3c1e24768db9fa9481a77655da) — @sgkens)
 
 ### Changed
 
-- Add opt-in background search preloading after page load, with shared initialization, cancellation on destruction, and retry after a speculative failure.
-- Allow individual Fit, Medium, and Compact buttons to be omitted through `headerControls.density`; keep the existing defaults and add playground controls for each choice.
-- Add the Minimal theme preset with query matches, related pages, headings, and a keyboard-accessible size dropdown beside Escape. Any theme can opt into the dropdown through `headerControls.density.layout`.
-- Enable background preloading in the quick-start and playground examples.
-- Highlight Hugo, Astro, Jekyll, and Eleventy examples with the docs palette in both themes.
-- Refine the size switcher, theme state colors, preview surfaces, shadows, and scrollbars while retaining existing palettes.
-- Include `README-npm.md` in the GitHub release description alongside release notes, package links, and usage examples.
-- Complete animation/theme method documentation and add checks that keep npm declarations, JSR declarations, the implementation contract, and the animation guide aligned.
-- Add a reusable GitLab-to-GitHub JavaScript library migration handoff.
+- Update bun.locl and hawk build artifacts for hugo docs site. ([8d82882](https://github.com/staticcanvas/hawk/commit/8d828825726e41e6c0185d7e0ceb518afda59daf) — @sgkens)
+- Finalize Hawk 0.43.9 metadata. ([674d652](https://github.com/staticcanvas/hawk/commit/674d6528a037c301910b2571c3268ad224023f96) — @sgkens)
+- Prepare Hawk 0.43.9. ([aa274de](https://github.com/staticcanvas/hawk/commit/aa274deecdb6f6aad14fce07fd1d756688ab6d0e) — @sgkens)
+
+### Fixed
+
+- Prevent startup flicker and improve code highlighting. ([6edc666](https://github.com/staticcanvas/hawk/commit/6edc666737d28920cef7d1132ad2a740d18c717b) — @sgkens)
+- Retry failed Pagefind module imports. ([eba79ed](https://github.com/staticcanvas/hawk/commit/eba79ed35508dd8a58ca3649b138ce5ca33e201e) — @sgkens)
+- Validate staged registry README and package layout. ([60a26ce](https://github.com/staticcanvas/hawk/commit/60a26ce4fbd255035320feffa35a9e43619064b2) — @sgkens)
 
 <!-- rivet:changelog:end -->
 
-## [0.43.8]
+## [0.43.8-release]
 
 > 2026-11-23
 
 ### Changed
 
-- Update jsr semver. ([8336ec3](https://github.com/staticcanvas/hawk/commit/8336ec3db8263bc66ac1eb61bcb8ceca905c4c1c) — @sgkens)
-- Update rivet meta data. ([42c58aa](https://github.com/staticcanvas/hawk/commit/42c58aa5e2c5da11f8b9daf6d63f25a9f592f6f6) — @sgkens)
 - Migrate project metadata and badges to GitHub. ([2fa5dca](https://github.com/staticcanvas/hawk/commit/2fa5dca8dd17bad1d9305b61194b10892a9c1e30) — @sgkens)
 - Update docs hawk build artifacts. ([f8ef9b9](https://github.com/staticcanvas/hawk/commit/f8ef9b9759fdceb0f0a1277664e0350d3ca6ef1f) — @sgkens)
-- Update rivet metadata. ([ccd5496](https://github.com/staticcanvas/hawk/commit/ccd54961bc0afea6b7549f76777b5017459e9848) — @sgkens)
 - Migrate GitLab pipeline to GitHub Actions. ([3e45b8b](https://github.com/staticcanvas/hawk/commit/3e45b8bbf9259eae3f23a3de94a814837c5df1bf) — @sgkens)
 - Regeneration docs site changelog from source CHANGELOG.md. ([8cfcc78](https://github.com/staticcanvas/hawk/commit/8cfcc7801fee6505af00a3f82028886fc0043476) — @sgkens)
 - Remove test runtime badge in readme. ([6c36b2e](https://github.com/staticcanvas/hawk/commit/6c36b2e30d402cb85edaa230f3ab73a7aa9d99ce) — @sgkens)
@@ -50,30 +43,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Restore GitLab release template and metadata parity. ([d17fd53](https://github.com/staticcanvas/hawk/commit/d17fd538ae4f0f1f2efc6814fb41510273277ae3) — @sgkens)
+- Publish GitHub release assets by release ID. ([dfb691e](https://github.com/staticcanvas/hawk/commit/dfb691e27e2f8ea436e4dc62ce2ae9869dbc2acf) — @sgkens)
 - Deploy Pages only after successful main pushes. ([90aa598](https://github.com/staticcanvas/hawk/commit/90aa5987ca892ebf077f80361bd61f4df40687d7) — @sgkens)
 - Reconcile migration documentation with develop. ([95a729c](https://github.com/staticcanvas/hawk/commit/95a729cf09add9557b6f3f6b20476678aa34fbbe) — @sgkens)
 - Trust mounted browser workspace for Hugo. ([0d8d580](https://github.com/staticcanvas/hawk/commit/0d8d580c5c1e633806771cec455d8ca60058cda3) — @sgkens)
 - Pin browser test rendering environment. ([5cae235](https://github.com/staticcanvas/hawk/commit/5cae235642205a05c4e8bf853d4e930bb54fce36) — @sgkens)
 - Stabilize browser screenshot checks. ([ef73a2e](https://github.com/staticcanvas/hawk/commit/ef73a2e5fd9d01c60868ac6bcf06d9693fdf3877) — @sgkens)
-
-## [0.43.8-release]
-
-### Changed
-
-- Migrate project metadata and badges to GitHub. ([6bec544](https://github.com/staticcanvas/hawk/commit/6bec544bf0a9f6c990a0ce4b069cd55a1b469880) — @sgkens)
-- Update revit config and readme logo. ([5476d56](https://github.com/staticcanvas/hawk/commit/5476d5620355dd0b992f26a1c3237a63e905a113) — @sgkens)
-- Update docs hawk build artifacts. ([2b9f1a7](https://github.com/staticcanvas/hawk/commit/2b9f1a739d801d0375d95148c31d403f2e13272b) — @sgkens)
-- Update rivet metadata. ([0c210c3](https://github.com/staticcanvas/hawk/commit/0c210c357fc226480a5a79b734c73ba96cc654ca) — @sgkens)
-- Migrate GitLab pipeline to GitHub Actions. ([a8671cf](https://github.com/staticcanvas/hawk/commit/a8671cf324010026640688f1fe629d71343f5ea5) — @sgkens)
-- Regeneration docs site changelog from source CHANGELOG.md. ([8cfcc78](https://github.com/staticcanvas/hawk/commit/8cfcc7801fee6505af00a3f82028886fc0043476) — @sgkens)
-- Remove test runtime badge in readme. ([6c36b2e](https://github.com/staticcanvas/hawk/commit/6c36b2e30d402cb85edaa230f3ab73a7aa9d99ce) — @sgkens)
-- Correct incorrect changelog generation reset release-notes.md. ([17aeddb](https://github.com/staticcanvas/hawk/commit/17aeddb6c8feace468fba3fe0f915970263b1b21) — @sgkens)
-
-### Fixed
-
-- Trust mounted browser workspace for Hugo. ([1788438](https://github.com/staticcanvas/hawk/commit/1788438a57348c6daf09e0ea44e9927008afff6f) — @sgkens)
-- Pin browser test rendering environment. ([a6700e6](https://github.com/staticcanvas/hawk/commit/a6700e634cc1edaed9f2d3fb79e05fe562de7895) — @sgkens)
-- Stabilize browser screenshot checks. ([f486c08](https://github.com/staticcanvas/hawk/commit/f486c08de44a982db508c579cf856e0c5e91f0a7) — @sgkens)
 
 ## [0.43.7-release]
 
@@ -85,7 +61,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Update changelog, readme, npm and jsr config metadata and release notes for v0.43.7. ([c14e4df](https://github.com/staticcanvas/hawk/commit/c14e4df6077200bd366c9cfee1a4afcd2b362804) — @sgkens)
 - Bound Pagefind result hydration. ([f9417cd](https://github.com/staticcanvas/hawk/commit/f9417cdcbe5fe112af88cddbb9c25a07da933c67) — @sgkens)
 - Update changelog, changelog.json and release-notes for v0.43.6. ([5e1debc](https://github.com/staticcanvas/hawk/commit/5e1debc5f0c73e6cb646cc208c2655aed9b2c440) — @sgkens)
-- Update repo meta data via rivet for release. ([6d6b130](https://github.com/staticcanvas/hawk/commit/6d6b130989c77c7770305932831acee3e1a72e59) — @sgkens)
 - Update revit label config for repo. ([a3bc101](https://github.com/staticcanvas/hawk/commit/a3bc101a6513ca7dea58f02c06404dd58a3691f4) — @sgkens)
 - Update jsr script checker. ([faad850](https://github.com/staticcanvas/hawk/commit/faad850cacd12fff0efdf9061ada2dd7f1305a4e) — @sgkens)
 
@@ -97,10 +72,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 > 2026-10-12
 
-### Changed
-
-- Update package package-lock and jsr with new semver. ([563d41b](https://github.com/staticcanvas/hawk/commit/563d41b6ee371e5620f0ccbbae186a5926a6c629) — @sgkens)
-
 ### Fixed
 
 - Resolve JSR debug dependency. ([2bedc0c](https://github.com/staticcanvas/hawk/commit/2bedc0cec67f2494b0353fc3a2aafa5053c1d26d) — @sgkens)
@@ -111,12 +82,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Update readme release meta data. ([0b7eff4](https://github.com/staticcanvas/hawk/commit/0b7eff4d257f2b6d1312f0a19fc10bb62f664c78) — @sgkens)
 - Update gitignore added gx. ([f850c4c](https://github.com/staticcanvas/hawk/commit/f850c4c5258d3efe9e18a8b04fe8bc4ec47b2478) — @sgkens)
 - Update docs and ci for release. ([6e10387](https://github.com/staticcanvas/hawk/commit/6e10387fd6024ceb80ded62b0ffd3379a67dde97) — @sgkens)
 - Update readme-npm with correct logo pointer. ([c77be0b](https://github.com/staticcanvas/hawk/commit/c77be0b40fcb03993fd972aed6c6610f84192f9e) — @sgkens)
 - Update repository meta for release. ([b130695](https://github.com/staticcanvas/hawk/commit/b13069508f25bb00c63706c79de8e6e054f4fe3f) — @sgkens)
-- Update rivet meta data config and updated readmes to reflect. ([7f055eb](https://github.com/staticcanvas/hawk/commit/7f055eb3d1ed5eda102e5d0a08cd839902706a51) — @sgkens)
 - Update for release 0.43.3. ([f544710](https://github.com/staticcanvas/hawk/commit/f544710e62d96f4b96c9d4eb607dd43936b3ec8a) — @sgkens)
 - Prepare v0.43.2. ([01c5b27](https://github.com/staticcanvas/hawk/commit/01c5b270ba06d5ee749a24ca2e4bfa74ee21592d) — @sgkens)
 - Clarify architecture language. ([f2d55d6](https://github.com/staticcanvas/hawk/commit/f2d55d628082f64972a04850183448ec72e62511) — @sgkens)
@@ -181,16 +150,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Update repository meta for release. ([5378ab6](https://github.com/staticcanvas/hawk/commit/5378ab6e4e2acea55cfb61ce39fc8b58fb611f5a) — @sgkens)
 - Fix validate:release ci stage. ([f8b36cc](https://github.com/staticcanvas/hawk/commit/f8b36ccf4caf210d0f22bb4909c53e12219c88ad) — @sgkens)
 - Update npm readme. ([b242c18](https://github.com/staticcanvas/hawk/commit/b242c188f34fac7604b0e1051230bdc50e9fc449) — @sgkens)
-- Update rivet repo metadata. ([c545c0d](https://github.com/staticcanvas/hawk/commit/c545c0daceb1c06b067d073a3ce86628bed810b6) — @sgkens)
-- Update rivet metatdata. ([3c04f1a](https://github.com/staticcanvas/hawk/commit/3c04f1aa9b1043391be51f9cea01f7735f2ce3a6) — @sgkens)
 - Condense features, add build-from-source and resources. ([601d417](https://github.com/staticcanvas/hawk/commit/601d4173ab057ca36f78a3a11de07f6796f667cf) — @sgkens)
 - Removed jq,zip install from build stage phellams-automator already has this dependancies installed. ([dce755d](https://github.com/staticcanvas/hawk/commit/dce755da653e2db2a8aa8951d6b64b9d7f84994d) — @sgkens)
 - Update additional metadata for v0.43.0 release. ([422babc](https://github.com/staticcanvas/hawk/commit/422babceee9803ac63bf705c4f4e32f1f9fe3867) — @sgkens)
 - Update metadata for v0.43.0 release. ([74b7f1a](https://github.com/staticcanvas/hawk/commit/74b7f1a7392baf4411ea884dceb38e5a2743a2f4) — @sgkens)
-- Update guide content, frontmatter contract, and article chrome. ([ecabe19](https://github.com/staticcanvas/hawk/commit/ecabe19f57cda57527cd91b213e660998003d499) — @sgkens)
 - Add SCSS compilation, theme CSS generation, and lume/sass tooling. ([6f87297](https://github.com/staticcanvas/hawk/commit/6f8729795d4648e8d2cb5f9e2f7945eb765e2493) — @sgkens)
-- Add release gate audit. ([39c2bc8](https://github.com/staticcanvas/hawk/commit/39c2bc8bb844d1c5f107102cf5bad1161f2cf6f0) — @sgkens)
-- Add zero-TypeFlow mount example. ([c634d65](https://github.com/staticcanvas/hawk/commit/c634d655fcf151ef808fa1a17a851c02638236f9) — @sgkens)
 - Add frontmatter mapping examples. ([0a26d5e](https://github.com/staticcanvas/hawk/commit/0a26d5e99befb548c05a0a21971c0a9abee96904) — @sgkens)
 - Fix e2e ci job stage failure - Wider tablet/desktop layouts retain scrollbar stabilization. ([fa16163](https://github.com/staticcanvas/hawk/commit/fa16163a3b61594fa149098c05c0f91cd1de348d) — @sgkens)
 - Exclude generated site snapshot from lint. ([e8787f5](https://github.com/staticcanvas/hawk/commit/e8787f54ba6e3b4d8bc929e5caab209f0992b397) — @sgkens)
@@ -202,14 +166,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Wire a real "Recently updated" tab into hawk's own search. ([e29902d](https://github.com/staticcanvas/hawk/commit/e29902d8617304d009920e03bf2f84d1df20a812) — @sgkens)
 - Bump to 0.4.0. ([0266071](https://github.com/staticcanvas/hawk/commit/0266071514481b6d09c8e6e93fcf91ca998b0a42) — @sgkens)
 - Declutter header nav and wire per-tab default previews. ([9638f73](https://github.com/staticcanvas/hawk/commit/9638f7336ae67a595d2975563f6d03eeb2b4cdac) — @sgkens)
-- Document the customization pass, reposition guides, and add CHANGELOG.md. ([dad2aa1](https://github.com/staticcanvas/hawk/commit/dad2aa12e2752a3fafc90f62a931623263c8b3af) — @sgkens)
 - Wire the Playwright e2e suite into the test stage. ([5ee2bb1](https://github.com/staticcanvas/hawk/commit/5ee2bb17bdc9354b50f9515b42f29a093c3c23be) — @sgkens)
 - Add real-browser e2e coverage against the built docs site. ([a16e0cd](https://github.com/staticcanvas/hawk/commit/a16e0cd26436421d67fb6dcdaddc18f636a1e9fd) — @sgkens)
-- Document dev-controlled tabs, density, keyboard nav, and initial popup state. ([c0d71d9](https://github.com/staticcanvas/hawk/commit/c0d71d9e7d9c2bef4c0e2e6f02e737f3ea782cf2) — @sgkens)
 - Rebuild webutil/libs bundle output. ([bf48e96](https://github.com/staticcanvas/hawk/commit/bf48e96ec58439209c6c38c3dae06e77316004d9) — @sgkens)
 - Track the CSS files the build fix now generates. ([d064ba0](https://github.com/staticcanvas/hawk/commit/d064ba0c74680dee8cb885d7aabcd88a93d9c915) — @sgkens)
-- Populate hawk-specific repo_config and repo_meta. ([6767bd4](https://github.com/staticcanvas/hawk/commit/6767bd4ec02f8a5aa6d64711ab6f245a86cae7d1) — @sgkens)
-- Scaffold Hugo docs site and architecture design docs. ([a621422](https://github.com/staticcanvas/hawk/commit/a621422bf95be2a6272c1f775dcd9021df997ccb) — @sgkens)
 - Add Pagefind indexing recipe and typeflow dev-loop script. ([da90e22](https://github.com/staticcanvas/hawk/commit/da90e22befff11d6434ec13a3c957857fdff985b) — @sgkens)
 - Add core engine test suite. ([972e749](https://github.com/staticcanvas/hawk/commit/972e749b3eecff3a6c3b3e699a7465685356253b) — @sgkens)
 - Scaffold package from lume template. ([2a7b529](https://github.com/staticcanvas/hawk/commit/2a7b529acb4469fa0eb98e15a05d9bc96ec9898c) — @sgkens)
