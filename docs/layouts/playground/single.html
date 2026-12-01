@@ -294,8 +294,8 @@
           <label data-lume="config.params.breakpoint — viewport width below which the modal forces a single column.">breakpoint <input type="number" id="pg-breakpoint" value="768" min="320" max="1600" class="pg-number"> px</label>
           <label data-lume="config.params.allowDensityToggle — lets the visitor switch density from the modal header."><input type="checkbox" id="pg-density-toggle" checked> density toggle</label>
           <label data-lume="config.headerControls.density — shows the Fit/Medium/Compact group in the header."><input type="checkbox" id="pg-header-density" checked> show density control</label>
-          <label data-lume="config.headerControls.density.layout — shows the sizes inline or in a vertical dropdown beside Escape.">size control <select id="pg-density-layout" class="pg-select">
-            <option value="inline">Inline</option><option value="dropdown">Dropdown</option>
+          <label data-lume="config.headerControls.density.layout — shows the sizes inline, in a dropdown, or in an inline slideout beside Escape.">size control <select id="pg-density-layout" class="pg-select">
+            <option value="slideout">Slide out</option><option value="inline">Inline</option><option value="dropdown">Dropdown</option>
           </select></label>
           <label data-lume="config.headerControls.density.fit — shows the Fit size button."><input type="checkbox" id="pg-size-fit" checked> Fit button</label>
           <label data-lume="config.headerControls.density.medium — shows the Medium size button."><input type="checkbox" id="pg-size-medium" checked> Medium button</label>
@@ -314,14 +314,14 @@
           <label data-lume="config.categoryFilterName — the Pagefind filter dimension auto-derived tabs use.">category filter <input type="text" id="pg-category-filter" value="category" class="pg-text"></label>
           <label data-lume="config.includeAllTab — prepends a filterless &quot;All&quot; tab."><input type="checkbox" id="pg-include-all" checked> include All tab</label>
           <label data-lume="config.eagerResults — shows a default listing on open instead of an empty &quot;Type to search&quot; state."><input type="checkbox" id="pg-eager-results" checked> eager results</label>
-          <label data-lume="config.inlineFilters — lets a typed query like &quot;category:Guides&quot; apply a filter inline."><input type="checkbox" id="pg-inline-filters" checked> inline filters</label>
+          <label data-lume="config.inlineFilters — enables search operators such as tags:Pagefind and sort:date:desc."><input type="checkbox" id="pg-inline-filters" checked> search operators</label>
           <label data-lume="config.previewSections — breaks a page-level match's preview into per-heading rows."><input type="checkbox" id="pg-preview-sections" checked> section previews</label>
           <label data-lume="config.previewSectionSelector — which headings count as a &quot;section&quot; for previewSections.">section selector <input type="text" id="pg-section-selector" value="h2, h3" class="pg-text"></label>
           <label data-lume="config.previewSectionExcerptLength — max characters per previewSections row.">excerpt length <input type="number" id="pg-section-excerpt" value="140" min="40" max="500" class="pg-number"></label>
           <label data-lume="config.enableSecondColumn — whether the preview pane is available at all."><input type="checkbox" id="pg-second-column" checked> second column</label>
           <label data-lume="Unchecking sets config.disableDefaultMarkdownStyles — opts out of hawk.css's own preview prose rules."><input type="checkbox" id="pg-default-markdown" checked> default preview typography</label>
           <label data-lume="config.showPoweredBy — the &quot;Search powered by Pagefind&quot; attribution link."><input type="checkbox" id="pg-powered-by" checked> Pagefind attribution</label>
-          <label data-lume="config.showResultDate — renders a date beneath each result excerpt when present."><input type="checkbox" id="pg-result-date" checked> result dates</label>
+          <label data-lume="config.showResultDate — shows a date in result metadata when present."><input type="checkbox" id="pg-result-date"> result dates</label>
           <label data-lume="config.resultDateMetaKey — Pagefind metadata key used for the date.">date metadata key <input type="text" id="pg-result-date-key" value="date" class="pg-text"></label>
           <label data-lume="config.resultDateFormat — 'relative' renders the date as &quot;7 days ago&quot; via Intl.RelativeTimeFormat instead of its raw value.">date format <select id="pg-result-date-format" class="pg-select">
             <option value="timestamp" selected>timestamp</option>

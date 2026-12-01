@@ -180,7 +180,7 @@ export const HAWK_GALLERY_THEMES = Object.freeze([
   Object.freeze({
     id: 'minimal',
     label: 'Minimal',
-    description: 'A slate palette with a size dropdown and shortcuts to matches, related pages, and headings.',
+    description: 'A slate palette with an inline size slideout and shortcuts to matches, related pages, and headings.',
     tokens: Object.freeze({
       '--hawk-bg-canvas': '#14181c',
       '--hawk-bg-surface': '#1c2228',
@@ -202,7 +202,6 @@ export const HAWK_GALLERY_THEMES = Object.freeze([
       '--hawk-radius': '12px',
     }),
     params: Object.freeze({ position: 'top-center', density: 'fit', scale: 1 }),
-    headerControls: Object.freeze({ density: Object.freeze({ layout: 'dropdown' }) }),
     discoveryRow: Object.freeze({}),
     revealAnimation: 'fade',
     colorModes: Object.freeze(['dark']),
@@ -475,7 +474,6 @@ export function createHawkDocsSearchConfig({
     index,
     excludePages: [...excludePages],
     theme: 'typeflow',
-    inlineFilters: true,
     contentSelector: '.doc-article',
     tabs,
     previewSections: true,

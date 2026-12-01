@@ -114,7 +114,7 @@ if (themePresetSelect && allGalleryThemes.length) {
 
 function applyThemePreset(preset) {
   if (!preset) return;
-  setValue('pg-density-layout', preset.headerControls?.density?.layout ?? 'inline');
+  setValue('pg-density-layout', preset.headerControls?.density?.layout ?? 'slideout');
   if (preset.id === 'none') {
     const noneRadio = document.querySelector('input[name="pg-theme"][value="none"]');
     if (noneRadio) noneRadio.checked = true;
@@ -450,6 +450,7 @@ function currentPagefindSearchOptions() {
 
 function currentHawkConfig(animationName) {
   const tabs = jsonValue('pg-tabs', []);
+  const densityLayout = val('pg-density-layout');
   const config = {
     index: val('pg-index').trim(),
     id: val('pg-id').trim() || 'hawk-playground-search',
@@ -461,7 +462,7 @@ function currentHawkConfig(animationName) {
     includeAllTab: checked('pg-include-all'),
     defaultTab: val('pg-default-tab').trim() || 'all',
     eagerResults: checked('pg-eager-results'),
-    inlineFilters: checked('pg-inline-filters'),
+    inlineFilters: checked('pg-inline-filters') ? undefined : false,
     previewSections: checked('pg-preview-sections'),
     previewSectionSelector: val('pg-section-selector').trim() || 'h2, h3',
     previewSectionExcerptLength: Number(val('pg-section-excerpt')),
@@ -492,7 +493,7 @@ function currentHawkConfig(animationName) {
             fit: checked('pg-size-fit'),
             medium: checked('pg-size-medium'),
             compact: checked('pg-size-compact'),
-            layout: val('pg-density-layout') === 'dropdown' ? 'dropdown' : undefined,
+            layout: densityLayout === 'slideout' ? undefined : densityLayout,
           }
         : false,
       escape: checked('pg-header-escape'),

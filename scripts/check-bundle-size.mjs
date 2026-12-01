@@ -29,7 +29,8 @@ const bundlePath = `dist/${packageName}/dist/${packageName}.min.js`;
 // date library needed, but the ladder itself isn't free — left the bundle at 12176/12288 bytes,
 // 112 bytes of headroom under the old 12KB ceiling: too tight for the next real feature to land
 // without immediately re-raising this, same reasoning as the 9KB->10KB raise above.
-const maxGzipBytes = 13 * 1024;
+// Raised 13KB -> 14KB for search operators, including indexed sorting and editable query badges.
+const maxGzipBytes = 14 * 1024;
 const bundle = readFileSync(bundlePath);
 const gzipBytes = gzipSync(bundle).byteLength;
 
