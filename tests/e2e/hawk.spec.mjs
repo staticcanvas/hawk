@@ -792,11 +792,23 @@ test.describe('hawk against a real Pagefind index in a real browser', () => {
     await expect(badges).toHaveText(['tags: "related pages"', 'filter:category=Guides', 'sort:date:asc']);
     await expect(page.locator('.hawk-result-item[href*="pagefind-setup"]').first()).toBeVisible();
     await expect(page.locator('.hawk-result-item:not([href*="pagefind-setup"])')).toHaveCount(0);
-    const inputBounds = await input.boundingBox();
-    const badgeBounds = await badges.first().boundingBox();
-    expect(badgeBounds.x).toBeGreaterThanOrEqual(inputBounds.x);
-    const verticalOffset = badgeBounds.y + badgeBounds.height / 2 - inputBounds.y - inputBounds.height / 2;
-    expect(Math.abs(verticalOffset)).toBeLessThan(1);
+    const alignment = await input.evaluate((field) => {
+      const inputBounds = field.getBoundingClientRect();
+      const badgeBounds = field.parentElement.querySelector('.hawk-query-badge').getBoundingClientRect();
+      return {
+        inset:
+          badgeBounds.left >= inputBounds.left &&
+          badgeBounds.right <= inputBounds.right &&
+          badgeBounds.top >= inputBounds.top &&
+          badgeBounds.bottom <= inputBounds.bottom,
+        verticalOffset: Math.abs(
+          badgeBounds.top + badgeBounds.height / 2 - inputBounds.top - inputBounds.height / 2
+        ),
+      };
+    });
+    expect(alignment.inset).toBe(true);
+    // The inline badge and the native input use different font boxes.
+    expect(alignment.verticalOffset).toBeLessThan(2);
     await expect(input).toHaveValue(query);
 
     await input.fill('case:category=guides frontmatter');
