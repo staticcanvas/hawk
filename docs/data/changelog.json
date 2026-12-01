@@ -11,8 +11,24 @@
       "version": "unreleased",
       "date": null,
       "from": "v0.43.8-release",
-      "to": "725fe9c664cf8d19c6217f17e9725b3a155dfb92",
+      "to": "d359570cb9ba400d5492ad7af5b81644cf483b32",
       "entries": [
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "ci",
+          "breaking": false,
+          "text": "Stabilize search badge alignment assertion.",
+          "commit": {
+            "short": "d359570",
+            "hash": "d359570cb9ba400d5492ad7af5b81644cf483b32",
+            "url": "https://github.com/staticcanvas/hawk/commit/d359570cb9ba400d5492ad7af5b81644cf483b32"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
         {
           "category": "Added",
           "type": "feat",
@@ -94,8 +110,8 @@
           }
         }
       ],
-      "included": 8,
-      "excluded_non_version_bump": 3
+      "included": 10,
+      "excluded_non_version_bump": 4
     },
     {
       "version": "0.43.8-release",
