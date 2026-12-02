@@ -186,11 +186,22 @@ fi
 - Publish the validated staging directory or its validated tarball. Add a guard
   against accidentally publishing the repository root when it is not the intended
   package root. Retain checks after downloading CI artifacts as appropriate.
-- In JSR, confirm README inclusion in `publish.include` and inspect the published
-  version manifest and `/README.md` file. Then check the actual package Overview.
-  A file being uploaded does not prove that the registry renders it.
-- Set **JSR package Settings → Readme Source → Readme** when the desired Overview
-  is the package README. JSR's default can prefer entrypoint module documentation.
+- In JSR, include `README.md` in `publish.include` and check that JSR's isolated
+  publish dry run lists it. Publish from the same validated staging directory
+  as npm. After publishing, compare the exact JSR version's `/README.md` and
+  npm tarball's `package/README.md` byte-for-byte against `README-npm.md` from
+  the release commit. Check the rendered JSR Overview for a heading unique to
+  the short README, such as **Quick start** in Hawk.
+- Have a JSR scope admin set **Package Settings → Readme Source → Readme** when
+  linking the GitHub repository. This is a separate registry setting. With
+  **JSDoc (with Readme fallback)** selected, a top-level `@module` comment on the
+  `.` export takes precedence on Overview even when the release contains the
+  correct README. Keep the module documentation for API reference and fix the
+  display source in JSR. The setting applies to existing published versions.
+  For an automated migration check, request
+  `https://api.jsr.io/scopes/<scope>/packages/<name>` and expect
+  `readmeSource` to equal `readme`. The API path takes the scope without `@`.
+  For Hawk, the check is `curl -fsSL https://api.jsr.io/scopes/staticcanvas/packages/hawk | jq -e '.readmeSource == "readme"'`.
 
 Hawk evidence: npm `0.43.8` contained the repository README at package root and the
 correct package README under `package/dist/hawk/README.md`. JSR `0.43.8` already
@@ -200,6 +211,18 @@ to fix a display setting. npm requires a new package version to update its
 displayed README; moving Git tags or rerunning an already-published version does
 not replace the npm package. See [npm README behavior](https://docs.npmjs.com/about-package-readme-files/)
 and [JSR's Readme Source behavior](https://github.com/jsr-io/jsr/blob/main/frontend/docs/packages.md#documentation).
+
+The same JSR display issue recurred on Hawk `0.44.0`. Both the npm tarball and
+the JSR version's `/README.md` contained the exact 4,318-byte `README-npm.md`
+from the release tag. The JSR package API reported `readmeSource: jsdoc`, and
+Overview showed the core module description without the README's **Quick start**
+section. The tag's `ci.yml` copied and verified the shared staged README before
+publishing from `dist/hawk` to both registries. After setting Readme Source to
+Readme, the public package Overview showed **Quick start** and the Pagefind
+install command for the existing release. [Release workflow](https://github.com/staticcanvas/hawk/actions/runs/46902446643)
+· [Published JSR README](https://jsr.io/@staticcanvas/hawk/0.44.0/README.md)
+· [JSR Overview](https://jsr.io/@staticcanvas/hawk)
+· [npm version](https://www.npmjs.com/package/@staticcanvas/hawk/v/0.44.0).
 
 ## 5. Update repository automation and generated content
 
@@ -448,8 +471,9 @@ release behavior. At minimum:
       drafts, upload failure behavior, and complete asset enumeration.
 - [ ] Verify PRs validate without publishing or deploying, tags publish without
       deploying Pages, and successful main pushes alone deploy Pages.
-- [ ] After an authorized real release, inspect the registry manifests/tarballs
-      and rendered npm/JSR pages. An upload succeeding is not proof of the right README.
+- [ ] After an authorized real release, compare the published npm and JSR README
+      bytes against the release commit and check that both registries render the
+      short README. Set JSR's Readme Source to Readme and verify the public Overview.
 - [ ] Inspect the GitHub release's expected asset set, nonzero sizes, upload
       states, body, metadata links, and checksums. Download both built archives and
       metadata; verify their digests. Check the actual docs/downloads page after deployment.
