@@ -11,15 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Polish query badges, density controls, and previews. ([711532d](https://github.com/staticcanvas/hawk/commit/711532d8c40832dfff51eaf6ec3a1c3a11ee41fc) — @sgkens)
-- Complete Hawk 0.43.9 release candidate. ([9f375b9](https://github.com/staticcanvas/hawk/commit/9f375b93d29d6b3c1e24768db9fa9481a77655da) — @sgkens)
+- Add query operators with inline badges, configurable density controls, and faster default previews. ([711532d](https://github.com/staticcanvas/hawk/commit/711532d8c40832dfff51eaf6ec3a1c3a11ee41fc) — @sgkens)
+- Add opt-in background Pagefind preload. ([aa274de](https://github.com/staticcanvas/hawk/commit/aa274deecdb6f6aad14fce07fd1d756688ab6d0e) — @sgkens)
+- Add syntax highlighting for framework examples in the docs. ([9f375b9](https://github.com/staticcanvas/hawk/commit/9f375b93d29d6b3c1e24768db9fa9481a77655da) — @sgkens)
 
 ### Changed
 
+- Update JavaScript file permissions. ([331992e](https://github.com/staticcanvas/hawk/commit/331992ed3b44448aad626032e7a0a94927b11afe) — @sgkens)
+- Sync generated assets and Bun lockfile. ([66354cb](https://github.com/staticcanvas/hawk/commit/66354cb7b2b36f260133be5cf74a4f40b0693205) — @sgkens)
 - Update Hawk metadata and changelog tooling. ([f764447](https://github.com/staticcanvas/hawk/commit/f7644479e6b92a37fecd7eeae62fcad191de71b6) — @sgkens)
-- Update bun.locl and hawk build artifacts for hugo docs site. ([8d82882](https://github.com/staticcanvas/hawk/commit/8d828825726e41e6c0185d7e0ceb518afda59daf) — @sgkens)
-- Finalize Hawk 0.43.9 metadata. ([674d652](https://github.com/staticcanvas/hawk/commit/674d6528a037c301910b2571c3268ad224023f96) — @sgkens)
-- Prepare Hawk 0.43.9. ([aa274de](https://github.com/staticcanvas/hawk/commit/aa274deecdb6f6aad14fce07fd1d756688ab6d0e) — @sgkens)
+- Update the Bun lockfile and Hugo build artifacts. ([8d82882](https://github.com/staticcanvas/hawk/commit/8d828825726e41e6c0185d7e0ceb518afda59daf) — @sgkens)
+- Finalize prerelease metadata. ([674d652](https://github.com/staticcanvas/hawk/commit/674d6528a037c301910b2571c3268ad224023f96) — @sgkens)
+- Include the registry README in the GitHub release body. ([aa274de](https://github.com/staticcanvas/hawk/commit/aa274deecdb6f6aad14fce07fd1d756688ab6d0e) — @sgkens)
 
 ### Fixed
 

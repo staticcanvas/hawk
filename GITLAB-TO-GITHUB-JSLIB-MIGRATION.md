@@ -2,9 +2,10 @@
 
 Use this file as an implementation task for an agent in another library repository.
 It covers both the initial migration and the follow-up fixes discovered in Hawk.
-Evidence was reviewed on 2026-11-24, through Hawk commit `60a26ce`, including the registry
-README investigation recorded below. Replace the examples with the destination
-repository's identity and preserve its existing features and release contract.
+Evidence was reviewed on 2026-12-02 through Hawk's `0.44.0` development tree
+(`331992e`). The hosted release audit below covers `v0.43.8-release`. Replace
+the examples with the destination repository's identity and preserve its existing
+features and release contract.
 
 ## Instructions to the implementing agent
 
@@ -96,7 +97,7 @@ Keep npm version/download/license badges, JSR badges, and jsDelivr badges tied t
 the actual package identity. Migration does not rename the registry package.
 Remove stale release-branch pins and empty token parameters from Codecov badges.
 
-Hawk's observed image changes were:
+The original Hawk migration used the following assets:
 
 - Main README: centered `https://bucket.s3.silvercottage.dev/logos/hawk/hawk-logo.svg`, width 128.
 - npm README: `https://bucket.s3.silvercottage.dev/logos/hawk/dist/webp/hawk-banner-1024x410.webp`, 512 × 205.
@@ -107,6 +108,44 @@ approved layout. Do not invent an asset path by substituting a name and assuming
 it is valid. Remove obsolete duplicate GitLab icons/links from docs headers and
 footers; update accessible labels and the corresponding browser selectors.
 
+During `0.44.0` preparation, Hawk's repository README regained GitLab Shields
+badges, and its npm README regained a GitLab raw logo, a GitLab license link,
+and a Codecov badge pinned to an old GitLab release branch. The clone and PR
+links still pointed to GitHub, so checking those alone missed the regression.
+Inspect both README headers after the final release-prep run or any branch
+reconciliation. The registry README also feeds the GitHub release body, so a
+stale link can reach all three surfaces. The original GitHub headers are in
+[`2fa5dca`](https://github.com/staticcanvas/hawk/commit/2fa5dca), and the regression
+is visible in [`f764447`](https://github.com/staticcanvas/hawk/commit/f764447).
+
+### Automate the README migration and check
+
+In the next library, read the old project path, GitHub slug, default branch,
+workflow filename, and verified logo URL once. Use those values to rewrite both
+README headers in a single pass with the endpoint mappings above. Match the
+old project exactly. Keep the existing badge styles, README layout, and registry
+package names. Make the rewrite idempotent and run it twice in a preview to
+check that the second pass produces an empty diff.
+
+Point release prep at a GitHub-aware header generator. If the installed Rivet
+still emits GitLab badges, pass `-SkipReadmeMetadata` in the release-prep wrapper
+so it preserves the migrated headers. Run the link check below after release
+prep and before staging or packaging. Use the actual old project path and add
+the old Pages URL when the next library had one.
+
+```bash
+old_project='staticcanvas/hawk'
+if grep -nF -e "gitlab.com/$old_project" \
+  -e "codecov.io/gl/$old_project" \
+  -e "img.shields.io/gitlab/" README.md README-npm.md; then
+  echo 'Update the remaining GitLab README links before packaging.' >&2
+  exit 1
+else
+  status=$?
+  test "$status" -eq 1 || exit "$status"
+fi
+```
+
 ## 4. Update package metadata and README publishing
 
 - Set `package.json` `repository.url` to the GitHub Git URL, `bugs.url` to GitHub
@@ -114,6 +153,22 @@ footers; update accessible labels and the corresponding browser selectors.
 - Preserve package names, exports, module formats, peer dependencies, and license.
 - Keep npm and JSR versions consistent when a version change is requested. Update
   lockfile/package staging metadata through the project's normal release tooling.
+- Review the version and dependency diff after the last release-prep command.
+  When Hawk's `package.json` moved to `0.44.0`, `jsr.jsonc`, the npm lockfile, and
+  tracked docs bundle headers still showed `0.45.3`. The JSR manifest and bundle
+  headers were corrected. Both `package-lock.json` version fields (top-level and
+  `packages[""]`) showed `0.45.3` until the release audit caught them. Sync the supported
+  lockfiles, rebuild staged and tracked bundles from the chosen version, then
+  check the release tag, archive names, and generated docs data. Hawk's
+  `validate:release` checks npm/JSR version equality, and its workflow separately
+  checks the tag against the npm manifest. Check lockfile metadata explicitly.
+  Hawk's Bun lockfile also needed a refresh for the docs highlighter dependencies.
+  GitHub Actions installs with `npm ci`, which uses `package-lock.json`.
+- Drive release prep from one explicit version. Pass it to the versioning tool
+  and add a preflight that compares it with the npm manifest, both npm lockfile
+  version fields, the JSR manifest, and the staged package version. Regenerate
+  the docs projection and build the bundles before checking their metadata.
+  Run this preflight on the final release-prep output, before creating a tag.
 - Verify staged `package.json`, `jsr.json[c]`, and README files, not only root files.
 - Preserve `README-npm.md` as the package documentation source. Copy it to
   `<package-stage>/README.md` for both registry uploads; the repository README can
@@ -152,13 +207,31 @@ and [JSR's Readme Source behavior](https://github.com/jsr-io/jsr/blob/main/front
   project identity, documentation/image URLs, and CI path scopes in
   `.rivet/repo_config.json`. Include `.github/workflows/*.yml` and composite actions.
 - Make generated README settings agree with the approved README layout so the
-  next regeneration does not undo the migration.
+  next regeneration does not undo the migration. Check provider, repo slug,
+  branding, and badge destinations in the output of the actual tool and version
+  used for release prep, including any repo-local wrapper or installed command.
+  Hawk's `rivet.ps1` still bootstraps a separate Rivet project from GitLab by
+  default and accepts `RIVET_REPOSITORY_URL`. Check the tool's own hosting and
+  bootstrap on a fresh checkout independently of the library's provider setting.
 - Inspect remaining GitLab provider blocks against the installed tool's schema.
   A legacy/default configuration block is not evidence of an active GitLab call;
   do not delete schema fields blindly.
 - Correct source changelog/release-note links as appropriate, then regenerate
   `docs/data/changelog.json` and any other projections from the canonical source.
-  Do not hand-edit generated JSON while leaving its generator unchanged.
+  Keep the generated JSON contract aligned with its consumers. Hawk's Rivet
+  `-UpdateChangelogJson` writes `schema_version`, `source`, and `versions`.
+  Its Hugo shortcode instead requires a `markdown` field with the contents of
+  `CHANGELOG.md`, which `npm run docs:data` generates. Both tools can write
+  `docs/data/changelog.json`, and Rivet can stage its version of the file.
+  For this layout, generate the canonical Markdown and release notes first,
+  then run `npm run docs:data` before staging the final projection. Check the
+  staged JSON and rendered page. CI regenerates the data before validating it,
+  so a green run can mask the wrong schema in the checked-in file.
+- Review release-prep helper scripts as well as configuration. For example,
+  Hawk's `tools/rebuild-changelog.ps1` uses `-UpdateMergeRequest` and
+  `-UpdateChangelogJson`. Confirm the installed tool's provider behavior and
+  review the intended PR, generated files, and version changes in a preview
+  before running it against the release branch.
 - Check Vite staging hooks and dependency copies. Hawk needed normalization of
   old StaticCanvas host links in staged dependency comments. Apply a narrow,
   understood transformation at the copy step rather than repeatedly editing
@@ -216,6 +289,13 @@ Hawk's migration initially lost these and they had to be restored:
 Keep the body template as a separate tracked file. Use a small, explicit renderer
 with identity variables rather than an unrelated shortened body. Correct invalid
 legacy registry URLs and verify the resulting links.
+
+Hawk later added `README-npm.md` as the package overview in the GitHub release
+body. Its template places `${PACKAGE_README}` after `${RELEASE_NOTES}` and before
+the package links and usage sections. If the target carries this forward, render
+the final registry README and verify its images, badges, and links in the release
+view. Leave the downloadable `release-notes.md` as the notes used by the renderer.
+See the [template and release renderer changes](https://github.com/staticcanvas/hawk/commit/aa274de).
 
 For Hawk's original note generation, the pinned PowerShell module selected five
 commit-body categories: Notes, Feature Notes, Breaking Changes, Feature Additions,
@@ -319,6 +399,11 @@ Hawk's browser fixes were required to make the migrated checks reproducible:
 - In a root-run browser container with a host-mounted workspace, trust the exact
   `$GITHUB_WORKSPACE` using Git `safe.directory` before Hugo reads Git history.
   Checkout's temporary Git configuration was not sufficient for this later step.
+- For layout assertions, read both rectangles in one browser evaluation so they
+  describe the same layout pass. In Hawk, the query badge regression check now
+  asserts full containment within the input and permits a center offset under
+  2 CSS pixels for the different font boxes of inline badges and native inputs.
+  Choose the bounds from the UI requirement and keep the content assertions.
 - Preserve failure screenshots, reports, and useful rendering/font metadata.
 - Keep local test docs output isolated from a concurrently running production
   docs server. Hawk uses `public-e2e/` and a localhost base URL.
@@ -349,8 +434,13 @@ release behavior. At minimum:
       `/-/` links, obsolete release artifact badges, and CI env variables with `rg`.
       Classify historical/third-party/provider-schema matches instead of blanket deletion.
 - [ ] Validate README links, badges, logos, contribution links, and generated headers.
+- [ ] Review the staged output of the final release-prep command. Check both
+      READMEs, canonical changelog and release notes, the docs-data schema, and
+      tracked bundle version headers. Confirm any CI regeneration produces the
+      expected projection from the checked-in sources.
 - [ ] Check npm/JSR manifest identity and versions, staged README equality, packed
-      file paths, and all public package entrypoints.
+      file paths, and all public package entrypoints. Compare the release tag and
+      generated archives with the version on the exact commit to be tagged.
 - [ ] Run lint, unit tests, build, size checks, release-artifact validation,
       isolated JSR validation, docs/search builds, and existing browser tests as applicable.
 - [ ] Run `actionlint` against workflows and check formatting/diffs.
@@ -374,7 +464,7 @@ These are immutable Hawk references for adapting the implementation, not
 requirements to copy its filenames or project-specific constants unchanged.
 
 - [Original GitLab CI](https://github.com/staticcanvas/hawk/blob/f3fde5da49047ed5a628c922e89fc198b36c811e/.gitlab-ci.yml).
-- [Completed reference tree](https://github.com/staticcanvas/hawk/tree/d17fd53):
+- [Audited `0.43.8` release tree](https://github.com/staticcanvas/hawk/tree/d17fd53):
   `.github/workflows/ci.yml`, `.github/actions/setup/action.yml`,
   `.github/release-body-template.md`, `.github/CI.md`,
   `scripts/generate-release-downloads.mjs`, `scripts/generate-release-metadata.mjs`,
@@ -383,6 +473,7 @@ requirements to copy its filenames or project-specific constants unchanged.
 - [Registry README/layout validation](https://github.com/staticcanvas/hawk/blob/60a26ce/scripts/check-package-readme.mjs)
   and [regression tests](https://github.com/staticcanvas/hawk/blob/60a26ce/tests/package-readme.test.js),
   with the root publication guard and CI checks in that same commit.
+- [Reviewed `0.44.0` development tree](https://github.com/staticcanvas/hawk/tree/331992e).
 
 | Commit                                                                                                                                                                                               | Evidence                                                                          |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
@@ -394,7 +485,13 @@ requirements to copy its filenames or project-specific constants unchanged.
 | [`dfb691e`](https://github.com/staticcanvas/hawk/commit/dfb691e)                                                                                                                                     | Release-ID upload/publish fix                                                     |
 | [`d17fd53`](https://github.com/staticcanvas/hawk/commit/d17fd53)                                                                                                                                     | Historical body template, generated notes, JSON/notes assets, full parity audit   |
 
-The reference release run `45170153030` passed. Hawk `v0.43.8-release` had all 66
-expected assets verified, all 65 file checksums matched GitHub digests, and all
-62 bundle/archive metadata links matched uploaded assets. Those counts describe
-Hawk's distribution, not a universal acceptance count for other libraries.
+- The release body gained the registry README alongside notes and usage. [Release template and renderer change](https://github.com/staticcanvas/hawk/commit/aa274de).
+- Release preparation restored old README links and switched the changelog data schema on disk. A follow-up restored the Hugo schema and refreshed the Bun lockfile. [Release preparation](https://github.com/staticcanvas/hawk/commit/f764447) · [Rivet output](https://github.com/staticcanvas/hawk/commit/ab660a4) · [Generated docs and lockfile](https://github.com/staticcanvas/hawk/commit/66354cb).
+- The JSR manifest was brought back in line with `package.json`. [JSR version fix](https://github.com/staticcanvas/hawk/commit/6fb3b02).
+- Browser checks read input and badge geometry together and check containment. [Layout assertion fix](https://github.com/staticcanvas/hawk/commit/d359570).
+
+The [reference release run](https://github.com/staticcanvas/hawk/actions/runs/45170153030)
+passed. The [`v0.43.8-release` audit](https://github.com/staticcanvas/hawk/releases/tag/v0.43.8-release)
+verified all 66 expected Hawk assets, 65 file checksums against GitHub digests,
+and 62 bundle/archive metadata links against uploaded assets. Derive the
+expected counts from each library's distribution.

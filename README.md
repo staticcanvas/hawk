@@ -1,18 +1,18 @@
 <div align="left">
 
-![Hawk Banner](https://bucket.s3.silvercottage.dev/logos/hawk/hawk-logo.svg)
+<img width="128px" src="https://bucket.s3.silvercottage.dev/logos/hawk/hawk-logo.svg" alt="Logo" />
 
 # **Hawk**
 
 _Themeable, pluggable command-palette search UI for static sites, powered by Pagefind._
 
-[![license](https://img.shields.io/gitlab/license/staticcanvas/hawk?style=flat-square&logo=gitlab&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://gitlab.com/staticcanvas/hawk)
-[![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/staticcanvas/hawk?style=flat-square&logo=gitlab&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://gitlab.com/staticcanvas/hawk/-/pipelines)
-[![codecov](https://codecov.io/gl/staticcanvas/hawk/branch/v0.44.3-release/graph/badge.svg?token=)](https://codecov.io/gl/staticcanvas/hawk)
-[![gitlab-issues](https://img.shields.io/gitlab/issues/open/staticcanvas/hawk?style=flat-square&logo=gitlab&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://gitlab.com/staticcanvas/hawk/-/work_items?sort=created_date&state=opened&first_page_size=20)
+[![license](https://img.shields.io/github/license/staticcanvas/hawk?style=flat-square&logo=github&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://github.com/staticcanvas/hawk/blob/main/LICENSE)
+[![github-actions](https://img.shields.io/github/actions/workflow/status/staticcanvas/hawk/ci.yml?branch=main&style=flat-square&logo=github&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://github.com/staticcanvas/hawk/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/staticcanvas/hawk/graph/badge.svg)](https://codecov.io/gh/staticcanvas/hawk)
+[![github-issues](https://img.shields.io/github/issues/staticcanvas/hawk?style=flat-square&logo=github&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://github.com/staticcanvas/hawk/issues)
 
-[![gitlab-release](https://img.shields.io/gitlab/v/release/staticcanvas/hawk?style=flat-square&logo=gitlab&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://gitlab.com/staticcanvas/hawk/-/releases/permalink/latest)
-[![gitlab-tag](https://img.shields.io/gitlab/v/tag/staticcanvas/hawk?style=flat-square&logo=gitlab&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://gitlab.com/staticcanvas/hawk/-/tags)
+[![github-release](https://img.shields.io/github/v/release/staticcanvas/hawk?style=flat-square&logo=github&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://github.com/staticcanvas/hawk/releases/latest)
+[![github-tag](https://img.shields.io/github/v/tag/staticcanvas/hawk?style=flat-square&logo=github&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://github.com/staticcanvas/hawk/tags)
 
 [![npm-version](https://img.shields.io/npm/v/@staticcanvas/hawk?style=flat-square&logo=npm&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://www.npmjs.com/package/@staticcanvas/hawk)
 [![npm-downloads](https://img.shields.io/npm/dw/@staticcanvas/hawk?style=flat-square&logo=npm&labelColor=%235f8575&color=%237fffd4&logoColor=%230bea59)](https://www.npmjs.com/package/@staticcanvas/hawk)
